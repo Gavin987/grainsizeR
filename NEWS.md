@@ -1,6 +1,13 @@
 # grainsizeR 0.3.0.9000
 
-* Development version.
+## Bug fixes
+
+- A pan row labelled `0` is now always the finest, open-ended row of its sample.
+  Previously it was stored as 1 um, so in samples with classes at or below 1 um
+  (typical of laser diffraction) the pan was treated as a measured class and
+  percentiles inside the open tail were returned without an error. Results for
+  samples whose finest class is coarser than 1 um are unchanged. More than one pan
+  row in a sample is now an error.
 
 # grainsizeR 0.3.0
 

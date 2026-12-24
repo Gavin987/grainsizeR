@@ -66,15 +66,37 @@ sizes_to_um <- function(x, size_unit) {
     phi = phi_to_um(size)
   )
 
-  if (size_unit != "phi") {
-    out[size == 0] <- 1
-  }
-
-  if (any(out <= 0)) {
+  # A label of 0 is a pan row, not a size. It stays 0 here and is replaced with
+  # a lower-tail marker per sample by mark_pan_rows().
+  if (any(out < 0) || (size_unit == "phi" && any(out == 0))) {
     stop("Size labels must be positive after unit conversion.", call. = FALSE)
   }
 
   out
+}
+
+# Replace pan labels (0) with a marker that always sorts below the finest
+# measured class: 1 um, or half the finest finite size when that is <= 1 um.
+# The marker only orders the open-ended row and is never used as a boundary.
+mark_pan_rows <- function(raw_size_um, sample_id) {
+  pan <- raw_size_um == 0
+  if (!any(pan)) {
+    return(raw_size_um)
+  }
+
+  repeated <- unique(sample_id[pan][duplicated(sample_id[pan])])
+  if (length(repeated) > 0) {
+    stop(
+      "Each sample can contain at most one pan row (size label 0). Failed samples: ",
+      paste(repeated, collapse = ", "),
+      call. = FALSE
+    )
+  }
+
+  finite_size <- ifelse(pan, Inf, raw_size_um)
+  finest <- stats::ave(finite_size, sample_id, FUN = min)
+  raw_size_um[pan] <- ifelse(finest[pan] <= 1, finest[pan] / 2, 1)
+  raw_size_um
 }
 
 values_to_percent <- function(value, sample_id, value_type) {
@@ -259,8 +281,10 @@ read_gsd <- function(file,
 #' `> s1`, `s2` to `s1`, ..., and `< s(n - 1)`. The final row's numeric size
 #' label is preserved in `raw_size_um`, but it is not used as the true lower
 #' boundary of the terminal fine class. A size label of `0`, commonly used for
-#' a pan or lower open-ended class, is imported as the package's 1 um lower-tail
-#' marker rather than as an observed zero-size boundary.
+#' a pan or lower open-ended class, is always the finest, open-ended row of its
+#' sample. It is stored with a lower-tail marker rather than as an observed
+#' zero-size boundary: 1 um, or half the finest measured size when the sample
+#' has classes at or below 1 um. Each sample can have at most one such row.
 #'
 #' @param x A data frame containing long-format grain-size data.
 #' @param sample_col Column containing sample identifiers.
@@ -305,7 +329,7 @@ as_gsd_tbl <- function(x,
     stop("Sample identifiers must not be missing or empty.", call. = FALSE)
   }
 
-  raw_size_um <- sizes_to_um(x[[size_col]], size_unit)
+  raw_size_um <- mark_pan_rows(sizes_to_um(x[[size_col]], size_unit), sample_id)
   retained_percent <- values_to_percent(x[[value_col]], sample_id, value_type)
 
   if (length(measurement_method) == 1) {

@@ -40,7 +40,7 @@ resolve_wide_size_col <- function(size_col, data) {
 #' Wentworth-style example are parsed as the numeric threshold while still
 #' producing an open-ended fine class in the returned `gsd_tbl`. A size label
 #' of `"0"` is treated as a pan or lower open-ended row and imported with the
-#' package's 1 um lower-tail marker.
+#' package's lower-tail marker (see `as_gsd_tbl()`).
 #'
 #' @param file Path to a CSV file.
 #' @param size_col Column containing grain-size class labels or thresholds.

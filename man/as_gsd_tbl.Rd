@@ -52,6 +52,8 @@ For sorted size labels \verb{s1 > s2 > ... > sn}, bins are interpreted as
 \verb{> s1}, \code{s2} to \code{s1}, ..., and \verb{< s(n - 1)}. The final row's numeric size
 label is preserved in \code{raw_size_um}, but it is not used as the true lower
 boundary of the terminal fine class. A size label of \code{0}, commonly used for
-a pan or lower open-ended class, is imported as the package's 1 um lower-tail
-marker rather than as an observed zero-size boundary.
+a pan or lower open-ended class, is always the finest, open-ended row of its
+sample. It is stored with a lower-tail marker rather than as an observed
+zero-size boundary: 1 um, or half the finest measured size when the sample
+has classes at or below 1 um. Each sample can have at most one such row.
 }

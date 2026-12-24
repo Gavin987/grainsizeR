@@ -46,5 +46,5 @@ thresholds. Terminal fine labels such as \code{"<0.0625"} in a strict
 Wentworth-style example are parsed as the numeric threshold while still
 producing an open-ended fine class in the returned \code{gsd_tbl}. A size label
 of \code{"0"} is treated as a pan or lower open-ended row and imported with the
-package's 1 um lower-tail marker.
+package's lower-tail marker (see \code{as_gsd_tbl()}).
 }
