@@ -11,6 +11,9 @@
 - `size_unit = "auto"` no longer reads micrometre data with a largest size below
   1000 as millimetres. When the largest label is above 10 and below 1000 the unit
   is ambiguous and must be set explicitly.
+- `gs_d_values()` with `extrapolate = "warn_linear"` returns `NA` with a warning
+  when a sample gives no usable slope, instead of stopping the whole call or
+  returning non-finite sizes.
 
 # grainsizeR 0.3.0
 

@@ -310,7 +310,8 @@ diagnostic_d_value_rows <- function(sample_data, d_values, interpolation_scale, 
   rows <- vector("list", length(d_values))
   for (i in seq_along(d_values)) {
     prob <- d_values[i]
-    if (inherits(result, "error") || (extrapolate == "error" && isTRUE(result$extrapolated[i]))) {
+    if (inherits(result, "error") || is.na(result$grain_size_um[i]) ||
+        (extrapolate == "error" && isTRUE(result$extrapolated[i]))) {
       rows[[i]] <- diagnostic_row(
         sample_id,
         "d_value_resolvable",

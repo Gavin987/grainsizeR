@@ -27,7 +27,9 @@ includes micrometer, millimeter, and phi columns.}
 
 \item{extrapolate}{Behavior when a requested percentile falls outside the
 observed finite boundary curve. \code{"error"} throws an error, and
-\code{"warn_linear"} warns and linearly extrapolates on the selected scale.}
+\code{"warn_linear"} warns and linearly extrapolates on the selected scale. If
+the curve gives no usable slope (for example, all mass in one class), the
+value is \code{NA} with a warning and other samples are still calculated.}
 
 \item{scale}{Compatibility alias for \code{interpolation_scale}.}
 }

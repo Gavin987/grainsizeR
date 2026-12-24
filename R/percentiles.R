@@ -123,13 +123,31 @@ percentile_one_sample <- function(curve, probs, scale, extrapolate) {
     )
   }
 
-  interpolated_scale <- linear_interpolate(
-    x = curve$percent_finer,
-    y = scale_value,
-    xout = probs,
-    extrapolate = extrapolate,
-    tie_break_um = curve$boundary_um
-  )
+  interpolated_scale <- rep(NA_real_, length(probs))
+  if (observed_max > observed_min) {
+    interpolated_scale <- linear_interpolate(
+      x = curve$percent_finer,
+      y = scale_value,
+      xout = probs,
+      extrapolate = extrapolate,
+      tie_break_um = curve$boundary_um
+    )
+  }
+
+  # A flat curve end (zero-retained classes next to the open tail), or a curve
+  # with all mass in one class, has no usable slope to extrapolate from.
+  undefined <- !is.finite(interpolated_scale)
+  interpolated_scale[undefined] <- NA_real_
+  if (any(undefined)) {
+    warning(
+      "Requested percentiles for sample `",
+      sample_id,
+      "` cannot be estimated from the measured classes; returning NA for ",
+      paste0("D", probs[undefined], collapse = ", "),
+      ".",
+      call. = FALSE
+    )
+  }
 
   grain_size_um <- scale_values_to_um(interpolated_scale, scale)
 
@@ -171,7 +189,9 @@ percentile_one_sample <- function(curve, probs, scale, extrapolate) {
 #'   includes micrometer, millimeter, and phi columns.
 #' @param extrapolate Behavior when a requested percentile falls outside the
 #'   observed finite boundary curve. `"error"` throws an error, and
-#'   `"warn_linear"` warns and linearly extrapolates on the selected scale.
+#'   `"warn_linear"` warns and linearly extrapolates on the selected scale. If
+#'   the curve gives no usable slope (for example, all mass in one class), the
+#'   value is `NA` with a warning and other samples are still calculated.
 #' @param scale Compatibility alias for `interpolation_scale`.
 #'
 #' @return A tibble with one row per sample and requested percentile.
