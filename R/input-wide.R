@@ -46,9 +46,10 @@ resolve_wide_size_col <- function(size_col, data) {
 #' @param size_col Column containing grain-size class labels or thresholds.
 #'   This can be a one-based column index or a column name.
 #' @param size_unit Unit for `size_col`. Supported values are `"auto"`,
-#'   `"mm"`, `"um"`, and `"phi"`. `"auto"` treats finite positive values
-#'   greater than or equal to 1000 as micrometres and otherwise treats values
-#'   as millimetres. Explicit `"mm"` and `"um"` values override detection.
+#'   `"mm"`, `"um"`, and `"phi"`. `"auto"` uses the largest size label: 1000 or
+#'   more is read as micrometres, 10 or less as millimetres, and anything
+#'   between is an error because it could be either. `"auto"` never detects phi.
+#'   Set the unit explicitly for laser-diffraction or gravel-sieve data.
 #' @param value_type Scale for sample values. Supported values are
 #'   `"proportion"`, `"percent"`, and `"weight"`.
 #' @param measurement_method Measurement method to store in the output. A

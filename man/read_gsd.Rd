@@ -30,9 +30,10 @@ percentages, or weights. If omitted for long-format input, \code{read_gsd()}
 uses \code{"proportion"} when that column exists.}
 
 \item{size_unit}{Unit for \code{size_col}. Supported values are \code{"auto"},
-\code{"mm"}, \code{"um"}, and \code{"phi"}. \code{"auto"} treats finite positive values
-greater than or equal to 1000 as micrometres and otherwise treats values
-as millimetres. Explicit \code{"mm"} and \code{"um"} values override detection.}
+\code{"mm"}, \code{"um"}, and \code{"phi"}. \code{"auto"} uses the largest size label: 1000 or
+more is read as micrometres, 10 or less as millimetres, and anything
+between is an error because it could be either. \code{"auto"} never detects phi.
+Set the unit explicitly for laser-diffraction or gravel-sieve data.}
 
 \item{value_type}{Scale for \code{value_col}. Supported values are
 \code{"proportion"}, \code{"percent"}, and \code{"weight"}. For \code{format = "wide"},

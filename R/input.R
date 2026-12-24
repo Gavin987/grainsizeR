@@ -26,13 +26,26 @@ normalize_size_unit <- function(size_unit) {
   size_unit
 }
 
+# Resolve `size_unit = "auto"` only where the largest label is unambiguous.
+# Labels >= 1000 cannot plausibly be millimetres, and labels <= 10 are read as
+# millimetres. Anything between could be either gravel sieves in millimetres or
+# laser-diffraction classes in micrometres, so it is an error, never a guess.
 detect_size_unit <- function(size) {
   positive <- size[is.finite(size) & size > 0]
-  if (length(positive) > 0 && any(positive >= 1000)) {
-    "um"
-  } else {
-    "mm"
+  largest <- if (length(positive) > 0) max(positive) else 0
+  if (largest >= 1000) {
+    return("um")
   }
+  if (largest > 10) {
+    stop(
+      "Cannot detect the size unit: the largest size label is ",
+      format(largest),
+      ", which could be millimetres or micrometres. ",
+      "Set `size_unit = \"mm\"` or `size_unit = \"um\"`.",
+      call. = FALSE
+    )
+  }
+  "mm"
 }
 
 sizes_to_um <- function(x, size_unit) {
@@ -187,9 +200,10 @@ build_sample_bins <- function(sample_data) {
 #'   percentages, or weights. If omitted for long-format input, `read_gsd()`
 #'   uses `"proportion"` when that column exists.
 #' @param size_unit Unit for `size_col`. Supported values are `"auto"`,
-#'   `"mm"`, `"um"`, and `"phi"`. `"auto"` treats finite positive values
-#'   greater than or equal to 1000 as micrometres and otherwise treats values
-#'   as millimetres. Explicit `"mm"` and `"um"` values override detection.
+#'   `"mm"`, `"um"`, and `"phi"`. `"auto"` uses the largest size label: 1000 or
+#'   more is read as micrometres, 10 or less as millimetres, and anything
+#'   between is an error because it could be either. `"auto"` never detects phi.
+#'   Set the unit explicitly for laser-diffraction or gravel-sieve data.
 #' @param value_type Scale for `value_col`. Supported values are
 #'   `"proportion"`, `"percent"`, and `"weight"`. For `format = "wide"`,
 #'   omitted `value_type` uses the `read_gsd_wide()` default.
@@ -292,9 +306,10 @@ read_gsd <- function(file,
 #' @param value_col Column containing retained proportions, retained
 #'   percentages, or weights.
 #' @param size_unit Unit for `size_col`. Supported values are `"auto"`,
-#'   `"mm"`, `"um"`, and `"phi"`. `"auto"` treats finite positive values
-#'   greater than or equal to 1000 as micrometres and otherwise treats values
-#'   as millimetres. Explicit `"mm"` and `"um"` values override detection.
+#'   `"mm"`, `"um"`, and `"phi"`. `"auto"` uses the largest size label: 1000 or
+#'   more is read as micrometres, 10 or less as millimetres, and anything
+#'   between is an error because it could be either. `"auto"` never detects phi.
+#'   Set the unit explicitly for laser-diffraction or gravel-sieve data.
 #' @param value_type Scale for `value_col`. Supported values are
 #'   `"proportion"`, `"percent"`, and `"weight"`.
 #' @param measurement_method Measurement method to store in the output. A single

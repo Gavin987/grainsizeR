@@ -402,7 +402,7 @@ test_that("all fraction schemes close to 100 on a spanning synthetic sample", {
     size_mm = c(32, 16, 8, 4, 2, 1, 0.5, 0.25, 0.125, 0.063, 0.03125, 0.015625, 0.0078125, 0.00390625, 0.002, 0.001),
     retained = c(1, 2, 3, 4, 5, 7, 8, 9, 10, 9, 8, 7, 6, 5, 4, 12)
   )
-  gsd <- as_gsd_tbl(x, sample_id, size_mm, retained, value_type = "percent")
+  gsd <- as_gsd_tbl(x, sample_id, size_mm, retained, size_unit = "mm", value_type = "percent")
 
   for (scheme in unique(gs_fraction_schemes()$scheme)) {
     result <- gs_fractions(gsd, scheme = scheme)

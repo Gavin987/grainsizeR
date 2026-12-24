@@ -8,6 +8,9 @@
   percentiles inside the open tail were returned without an error. Results for
   samples whose finest class is coarser than 1 um are unchanged. More than one pan
   row in a sample is now an error.
+- `size_unit = "auto"` no longer reads micrometre data with a largest size below
+  1000 as millimetres. When the largest label is above 10 and below 1000 the unit
+  is ambiguous and must be set explicitly.
 
 # grainsizeR 0.3.0
 
