@@ -41,7 +41,7 @@ percent_finer_lookup <- function(x, thresholds_mm, interpolation_scale, extrapol
     # Nominal sieve-mesh equivalence (see R/nominal-sieve-equivalence.R): a
     # threshold below/above the sample's finite range may still be directly
     # resolvable if it is a recognized equivalence match for one of the
-    # sample's own finite boundaries (e.g. gravel_sand_mud's 63 μm vs
+    # sample's own finite boundaries (e.g. germany_63's 63 μm vs
     # wentworth_major's 62.5 μm on the same real sieve). Such thresholds are
     # routed into the batched gs_percent_finer() call below like any other
     # in-range threshold - gs_percent_finer()'s own equivalence-aware logic
@@ -303,9 +303,9 @@ fractions_one_sample <- function(sample_id, components, lookup, scheme, normaliz
 #' equivalences (see `nominal_sieve_equivalence_groups_mm()`) - currently one
 #' group, `{0.0625, 0.063}` mm, reflecting that no sieve manufacturer cuts a
 #' 0.0625 mm (1/16 mm, the Udden-Wentworth phi-scale theoretical boundary
-#' used by `wentworth_major`/`wentworth_detailed`) mesh: sieves certified
-#' near this size under ISO 3310-1, ASTM E11, or DIN 4188 are labelled
-#' 0.063 mm (the value `gravel_sand_mud`/`gradistat`/`germany_63` use). If a
+#' used by `wentworth_major`, `wentworth_detailed`, `gravel_sand_mud`, and
+#' `gradistat`) mesh: sieves certified near this size under ISO 3310-1, ASTM
+#' E11, or DIN 4188 are labelled 0.063 mm (the value `germany_63` uses). If a
 #' sample's own finite boundary is a nominal-equivalence match for the
 #' requested threshold, the threshold resolves directly from that
 #' boundary's real value - not as an extrapolation, and not via the pan-mass

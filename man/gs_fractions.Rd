@@ -75,9 +75,9 @@ checked against a small, explicit table of known nominal sieve-mesh
 equivalences (see \code{nominal_sieve_equivalence_groups_mm()}) - currently one
 group, \verb{\{0.0625, 0.063\}} mm, reflecting that no sieve manufacturer cuts a
 0.0625 mm (1/16 mm, the Udden-Wentworth phi-scale theoretical boundary
-used by \code{wentworth_major}/\code{wentworth_detailed}) mesh: sieves certified
-near this size under ISO 3310-1, ASTM E11, or DIN 4188 are labelled
-0.063 mm (the value \code{gravel_sand_mud}/\code{gradistat}/\code{germany_63} use). If a
+used by \code{wentworth_major}, \code{wentworth_detailed}, \code{gravel_sand_mud}, and
+\code{gradistat}) mesh: sieves certified near this size under ISO 3310-1, ASTM
+E11, or DIN 4188 are labelled 0.063 mm (the value \code{germany_63} uses). If a
 sample's own finite boundary is a nominal-equivalence match for the
 requested threshold, the threshold resolves directly from that
 boundary's real value - not as an extrapolation, and not via the pan-mass

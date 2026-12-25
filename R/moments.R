@@ -20,6 +20,10 @@ prepare_moment_sample <- function(sample_data, open_end) {
   sample_data <- sample_data[order(sample_data$bin_id), ]
   open_class <- sample_data$is_open_lower | sample_data$is_open_upper
   open_nonzero <- any(sample_data$retained_percent[open_class] > 0)
+  if (open_end == "error" && !open_nonzero) {
+    # Empty open-ended classes have no midpoint and carry no weight.
+    sample_data <- sample_data[!open_class, ]
+  }
 
   if (open_end == "error" && open_nonzero) {
     stop(

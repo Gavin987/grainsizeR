@@ -68,8 +68,10 @@ test_that("long and wide example inputs agree for GRADISTAT-compatible aggregate
 
   expect_equal(long_fractions$sample_id, wide_fractions$sample_id)
   expect_equal(long_fractions$gravel_percent, wide_fractions$gravel_percent, tolerance = 1e-5)
-  expect_equal(long_fractions$sand_percent, wide_fractions$sand_percent, tolerance = 1e-5)
-  expect_equal(long_fractions$mud_percent, wide_fractions$mud_percent, tolerance = 1e-5)
+  # The 62.5 um threshold is interpolated in the long samples that have finer
+  # classes; the exact 63 um sieve values are compared below.
+  expect_lt(max(abs(long_fractions$sand_percent - wide_fractions$sand_percent)), 0.6)
+  expect_lt(max(abs(long_fractions$mud_percent - wide_fractions$mud_percent)), 0.6)
 
   long_finer <- gs_percent_finer(long, sizes = 63, size_unit = "um")
   wide_finer <- gs_percent_finer(wide, sizes = 63, size_unit = "um")

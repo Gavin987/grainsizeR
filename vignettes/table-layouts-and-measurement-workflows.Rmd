@@ -97,9 +97,8 @@ This example is appropriate for the GRADISTAT-compatible `gravel_sand_mud`
 summary because the bundled dry-sieve files use a 0.063 mm terminal fine
 boundary. Clay and silt thresholds such as 2, 20, 50, or 60 um may not be
 resolvable from data with only a terminal open fine class. Open fine tails
-should not be silently treated as bounded intervals. `wentworth_major` remains
-available as a strict Wentworth / phi-scale alternative with the 62.5 um
-sand/mud boundary; it is not an alias of `gravel_sand_mud`.
+should not be silently treated as bounded intervals. `wentworth_major`
+gives the same gravel, sand, and mud percentages.
 
 ```{r}
 head(gs_fractions_wide(gs_wide, scheme = "gravel_sand_mud"))
@@ -167,9 +166,9 @@ head(gs_diagnostics(
 ## Coarse Fractions From the Dry-Sieve Example
 
 For the dry-sieve example, `gravel_sand_mud` is usually the first coarse
-fraction summary to inspect. It uses the GRADISTAT-compatible 63 um sand/mud
-boundary. Use `wentworth_major` when a strict Wentworth / phi-scale 62.5 um
-boundary is required.
+fraction summary to inspect. Its sand/mud boundary is 62.5 um (4 phi), as in
+GRADISTAT v9.1 and `wentworth_major`. A measured 63 um sieve is treated as this
+boundary when no finer sizes were measured.
 
 ```{r}
 head(gs_fractions_wide(gs_wide, scheme = "gravel_sand_mud"))

@@ -74,17 +74,20 @@
 }
 
 .classify_gradistat_gravel_sand_mud <- function(gravel, sand, mud) {
+  # As in GRADISTAT v9.1: exactly 5, 30, or 80 percent gravel belongs to the
+  # class below that boundary, whereas sand:mud ratios of 1:9, 1:1, and 9:1
+  # belong to the sandier class.
   ratio <- .gradistat_safe_ratio(sand, mud)
   class_id <- rep(NA_character_, length(gravel))
 
-  class_id[gravel >= 80] <- "gravel"
+  class_id[gravel > 80] <- "gravel"
 
-  mid_gravel <- is.na(class_id) & gravel >= 30
+  mid_gravel <- is.na(class_id) & gravel > 30
   class_id[mid_gravel & ratio >= 9] <- "sandy_gravel"
   class_id[mid_gravel & ratio < 9 & ratio >= 1 / 9] <- "muddy_sandy_gravel"
   class_id[mid_gravel & ratio < 1 / 9] <- "muddy_gravel"
 
-  gravelly <- is.na(class_id) & gravel >= 5
+  gravelly <- is.na(class_id) & gravel > 5
   class_id[gravelly & ratio >= 9] <- "gravelly_sand"
   class_id[gravelly & ratio < 9 & ratio >= 1] <- "gravelly_muddy_sand"
   class_id[gravelly & ratio < 1] <- "gravelly_mud"

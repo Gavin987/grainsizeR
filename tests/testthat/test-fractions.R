@@ -25,7 +25,7 @@ test_that("gs_fraction_schemes lists built-in schemes and components", {
   )
   expect_equal(
     schemes$lower_mm[schemes$scheme == "gravel_sand_mud"],
-    c(2, 0.063, 0)
+    c(2, 0.0625, 0)
   )
   expect_equal(
     schemes$component[schemes$scheme == "gravel_sand_mud"],
@@ -65,7 +65,7 @@ test_that("gs_fraction_schemes lists built-in schemes and components", {
   }
 })
 
-test_that("gravel_sand_mud is independent from strict Wentworth major", {
+test_that("gravel_sand_mud and Wentworth major share their boundaries", {
   schemes <- gs_fraction_schemes()
   wentworth <- schemes[schemes$scheme == "wentworth_major", ]
   gsm <- schemes[schemes$scheme == "gravel_sand_mud", ]
@@ -73,11 +73,11 @@ test_that("gravel_sand_mud is independent from strict Wentworth major", {
   expect_equal(gsm$component, wentworth$component)
   expect_equal(wentworth$lower_um, c(2000, 62.5, 0))
   expect_equal(wentworth$upper_um, c(Inf, 2000, 62.5))
-  expect_equal(gsm$lower_um, c(2000, 63, 0))
-  expect_equal(gsm$upper_um, c(Inf, 2000, 63))
+  expect_equal(gsm$lower_um, c(2000, 62.5, 0))
+  expect_equal(gsm$upper_um, c(Inf, 2000, 62.5))
 })
 
-test_that("gravel_sand_mud uses the GRADISTAT-compatible 63 um mud boundary", {
+test_that("gravel_sand_mud uses the GRADISTAT 62.5 um mud boundary", {
   x <- data.frame(
     sample_id = "boundary",
     size_mm = c(2, 0.063, 0.0625, 0.004, 0.001),
@@ -95,7 +95,8 @@ test_that("gravel_sand_mud uses the GRADISTAT-compatible 63 um mud boundary", {
   detailed <- suppressWarnings(gs_fractions(gsd, scheme = "wentworth_detailed", extrapolate = "warn_linear"))
 
   expect_equal(gsm$mud_percent, gradistat$silt_percent + gradistat$clay_percent, tolerance = 1e-10)
-  expect_gt(abs(wentworth$mud_percent - gsm$mud_percent), 0)
+  expect_equal(gsm$mud_percent, 40, tolerance = 1e-10)
+  expect_equal(wentworth$mud_percent, gsm$mud_percent, tolerance = 1e-10)
   expect_equal(
     detailed$lower_um[detailed$component == "very_fine_sand"],
     62.5
@@ -415,11 +416,9 @@ test_that("all fraction schemes close to 100 on a spanning synthetic sample", {
 
 test_that("gravel_sand_mud and wentworth_major resolve identically on sieve-only samples via nominal equivalence", {
   # Finest measured (finite) boundary is exactly 63 um, with nonzero pan
-  # mass below it. gravel_sand_mud's 63 um threshold is an exact boundary
-  # match; wentworth_major's 62.5 um threshold has no measured data of its
-  # own but is a recognized nominal-equivalence match for the same real
-  # 63 um boundary, so both schemes must read off the identical value -
-  # not the old hard-coded 0 percent.
+  # mass below it. The 62.5 um threshold of both schemes has no measured
+  # data of its own but is a recognized nominal-equivalence match for the
+  # real 63 um boundary, so both must read off the pan mass, not 0 percent.
   x <- data.frame(
     sample_id = "sieve_only",
     size_mm = c(2, 1, 0.5, 0.25, 0.125, 0.063, 0.001),
@@ -436,9 +435,9 @@ test_that("gravel_sand_mud and wentworth_major resolve identically on sieve-only
 
 test_that("nominal equivalence does not override real interpolation for samples with finer-resolution data", {
   # Both 63 um and finer boundaries (20 um, 2 um) are genuinely measured
-  # here, so wentworth_major's 62.5 um threshold is resolvable by real
-  # interpolation and must differ from gravel_sand_mud's exact 63 um
-  # value, not be silently equivalenced to it.
+  # here, so the 62.5 um threshold is resolvable by real interpolation and
+  # must differ from germany_63's exact 63 um value, not be silently
+  # equivalenced to it.
   x <- data.frame(
     sample_id = "augmented",
     size_mm = c(2, 1, 0.5, 0.25, 0.125, 0.063, 0.02, 0.002, 0.001),
@@ -446,10 +445,13 @@ test_that("nominal equivalence does not override real interpolation for samples 
   )
   gsd <- as_gsd_tbl(x, sample_id, size_mm, retained, value_type = "percent")
 
-  gsm <- gs_fractions_wide(gsd, scheme = "gravel_sand_mud", extrapolate = "error")
+  germany <- gs_fractions_wide(gsd, scheme = "germany_63", extrapolate = "error")
   wentworth <- gs_fractions_wide(gsd, scheme = "wentworth_major", extrapolate = "error")
 
-  expect_gt(abs(wentworth$mud_percent - gsm$mud_percent), 0)
+  expect_gt(
+    abs(wentworth$mud_percent - (germany$silt_percent + germany$clay_percent)),
+    0
+  )
 })
 
 test_that("gs_fractions errors by default on a genuinely unresolved below-boundary threshold with nonzero pan mass", {

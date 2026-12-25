@@ -17,9 +17,8 @@ sizes from their internal micrometre storage. Each scheme is represented as
 a complete, non-overlapping particle-size partition. Lower bounds are
 inclusive for interpretation, and upper bounds define the cumulative
 threshold used to calculate each fraction.
-\code{gravel_sand_mud} is an independent GRADISTAT-compatible
-gravel/sand/mud scheme with boundaries at 2000 and 63 micrometres.
-\code{wentworth_major} is a strict Wentworth / phi-scale major scheme with
-boundaries at 2000 and 62.5 micrometres, so \code{gravel_sand_mud} and
-\code{wentworth_major} are not guaranteed to produce identical output.
+\code{gravel_sand_mud} and \code{wentworth_major} both use boundaries at 2000 and
+62.5 micrometres (-1 and 4 phi) and give the same fractions. GRADISTAT v9.1
+interpolates its gravel/sand/mud percentages at these same phi values.
+\code{gravel_sand_mud} is the basis used for GRADISTAT-style texture classes.
 }

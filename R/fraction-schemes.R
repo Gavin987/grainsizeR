@@ -7,18 +7,17 @@
 #' a complete, non-overlapping particle-size partition. Lower bounds are
 #' inclusive for interpretation, and upper bounds define the cumulative
 #' threshold used to calculate each fraction.
-#' `gravel_sand_mud` is an independent GRADISTAT-compatible
-#' gravel/sand/mud scheme with boundaries at 2000 and 63 micrometres.
-#' `wentworth_major` is a strict Wentworth / phi-scale major scheme with
-#' boundaries at 2000 and 62.5 micrometres, so `gravel_sand_mud` and
-#' `wentworth_major` are not guaranteed to produce identical output.
+#' `gravel_sand_mud` and `wentworth_major` both use boundaries at 2000 and
+#' 62.5 micrometres (-1 and 4 phi) and give the same fractions. GRADISTAT v9.1
+#' interpolates its gravel/sand/mud percentages at these same phi values.
+#' `gravel_sand_mud` is the basis used for GRADISTAT-style texture classes.
 #'
 #' @return A tibble describing built-in fraction schemes.
 #' @export
 gs_fraction_schemes <- function() {
   systems <- particle_size_systems()
   wentworth_major <- fraction_rows("wentworth_major", c("gravel", "sand", "mud"), c(2000, 62.5, 0), c(Inf, 2000, 62.5))
-  gravel_sand_mud <- fraction_rows("gravel_sand_mud", c("gravel", "sand", "mud"), c(2000, 63, 0), c(Inf, 2000, 63))
+  gravel_sand_mud <- fraction_rows("gravel_sand_mud", c("gravel", "sand", "mud"), c(2000, 62.5, 0), c(Inf, 2000, 62.5))
   rows <- list(
     wentworth_major,
     gravel_sand_mud,

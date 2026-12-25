@@ -24,7 +24,7 @@ test_that("GRADISTAT gravel-sand-mud boundary behavior is deterministic", {
     sand = c(10, 63, 85.5, 90, 81, 45, 10),
     mud = c(10, 7, 9.5, 10, 9, 45, 80),
     expected = c(
-      "gravel", "sandy_gravel", "gravelly_sand", "sand",
+      "muddy_sandy_gravel", "gravelly_sand", "slightly_gravelly_sand", "sand",
       "gravelly_sand", "gravelly_muddy_sand", "gravelly_mud"
     )
   )

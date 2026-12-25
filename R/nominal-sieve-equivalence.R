@@ -9,19 +9,17 @@
 #' be backed by a citation. Do not add a group without one.
 #'
 #' Group 1: `0.0625` mm (1/16 mm, phi = 4, the exact Udden-Wentworth
-#' phi-scale theoretical boundary used by `wentworth_major` and
-#' `wentworth_detailed`) and `0.063` mm (the real manufactured sieve
+#' phi-scale theoretical boundary used by `wentworth_major`,
+#' `wentworth_detailed`, `gravel_sand_mud`, and `gradistat`) and `0.063` mm (the real manufactured sieve
 #' aperture under ISO 3310-1 and ASTM E11's R20/3 preferred-number series,
-#' also matching DIN 4188; this is the value `gravel_sand_mud`,
-#' `gradistat`, and `germany_63` use, following GRADISTAT / Blott and Pye
-#' (2001)). No sieve manufacturer cuts a 0.0625 mm mesh; a sieve certified
+#' also matching DIN 4188; this is the value `germany_63` uses). No sieve manufacturer cuts a 0.0625 mm mesh; a sieve certified
 #' near this size under either standard is labelled 0.063 mm (equivalently,
 #' US/ASTM No. 230 mesh, nominal 63 μm).
 #'
 #' Other built-in scheme boundaries reviewed and found NOT to warrant an
 #' equivalence group (see `dev-notes/AUDIT_LOG.md`'s scheme inventory for
 #' the full review): `usda`/`hypres`'s 50 μm, `isss`/`australia_20`'s
-#' 20 μm, and `gravel_sand_mud`/`gradistat`/`germany_63`'s 63 μm are
+#' 20 μm, and `germany_63`'s 63 μm are
 #' themselves real, standard ISO 3310-1 R20 preferred-number apertures with
 #' no theoretical-vs-manufactured gap. `uk_ssew` and `sweden_60` use a 60
 #' μm boundary that is not itself a real ISO/ASTM preferred-number

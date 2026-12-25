@@ -59,7 +59,7 @@ particle_size_systems <- function() {
     rep("soil texture", 7)
   )
   clay_upper_um <- c(NA_real_, 4, 2, 2, 2, 2, 2, 2, 2)
-  silt_upper_um <- c(NA_real_, 63, 50, 20, 60, 50, 63, 20, 60)
+  silt_upper_um <- c(NA_real_, 62.5, 50, 20, 60, 50, 63, 20, 60)
   sand_upper_um <- rep(2000, length(system_id))
   gravel_lower_um <- rep(2000, length(system_id))
   source_status <- c(

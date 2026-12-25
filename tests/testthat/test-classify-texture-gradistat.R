@@ -68,7 +68,7 @@ test_that("GRADISTAT no-gravel and slightly gravelly split follows workbook-deri
 
   result <- classify_texture(samples, scheme = "gradistat", method = "rules", basis = "gravel_sand_mud")
 
-  expect_equal(result$texture_class_id, c("muddy_sand", "slightly_gravelly_muddy_sand", "gravelly_muddy_sand"))
+  expect_equal(result$texture_class_id, c("muddy_sand", "slightly_gravelly_muddy_sand", "slightly_gravelly_muddy_sand"))
 })
 
 test_that("classify_texture can append GRADISTAT sediment-name fields", {

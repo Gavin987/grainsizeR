@@ -1,5 +1,14 @@
 # grainsizeR 0.3.0.9000
 
+## Changes to match GRADISTAT v9.1
+
+- The sand/mud boundary of the `gravel_sand_mud` and `gradistat` schemes is now
+  62.5 um (4 phi) instead of 63 um. GRADISTAT v9.1 interpolates its percentages at
+  exactly -1 and 4 phi. Percentages change slightly for samples with classes finer
+  than 63 um; samples whose finest sieve is 63 um are unchanged.
+- Samples with exactly 5%, 30%, or 80% gravel now fall in the class below that
+  boundary, as in GRADISTAT. For example, 5% gravel is slightly gravelly.
+
 ## Bug fixes
 
 - A pan row labelled `0` is now always the finest, open-ended row of its sample.
@@ -18,6 +27,8 @@
 - `gs_d_values()` with `extrapolate = "warn_linear"` returns `NA` with a warning
   when a sample gives no usable slope, instead of stopping the whole call or
   returning non-finite sizes.
+- `gs_moments()` with the default `open_end = "error"` no longer stops with
+  `missing value where TRUE/FALSE needed` when the open-ended classes are empty.
 
 # grainsizeR 0.3.0
 
