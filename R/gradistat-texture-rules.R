@@ -84,8 +84,8 @@
 
   mid_gravel <- is.na(class_id) & gravel > 30
   class_id[mid_gravel & ratio >= 9] <- "sandy_gravel"
-  class_id[mid_gravel & ratio < 9 & ratio >= 1 / 9] <- "muddy_sandy_gravel"
-  class_id[mid_gravel & ratio < 1 / 9] <- "muddy_gravel"
+  class_id[mid_gravel & ratio < 9 & ratio >= 1] <- "muddy_sandy_gravel"
+  class_id[mid_gravel & ratio < 1] <- "muddy_gravel"
 
   gravelly <- is.na(class_id) & gravel > 5
   class_id[gravelly & ratio >= 9] <- "gravelly_sand"

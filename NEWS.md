@@ -11,6 +11,10 @@
 
 ## Bug fixes
 
+- Samples with more than 30% and up to 80% gravel and a sand:mud ratio from 1:9 to
+  1:1 are now classified as muddy gravel, as in Folk (1954) and GRADISTAT. They
+  were labelled muddy sandy gravel, although the diagram already drew the boundary
+  at 1:1.
 - A pan row labelled `0` is now always the finest, open-ended row of its sample.
   Previously it was stored as 1 um, so in samples with classes at or below 1 um
   (typical of laser diffraction) the pan was treated as a measured class and

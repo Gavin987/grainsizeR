@@ -34,6 +34,19 @@ test_that("GRADISTAT gravel-sand-mud boundary behavior is deterministic", {
   expect_equal(result$texture_class_id, points$expected)
 })
 
+test_that("muddy gravel and muddy sandy gravel meet at a sand:mud ratio of 1:1", {
+  points <- data.frame(
+    gravel = c(47.695230476952297, 40, 40, 40, 40),
+    sand = c(23.067693230676912, 30, 29.9, 54, 5),
+    mud = c(29.237076292370787, 30, 30.1, 6, 55),
+    expected = c("muddy_gravel", "muddy_sandy_gravel", "muddy_gravel", "sandy_gravel", "muddy_gravel")
+  )
+
+  result <- grainsizeR:::.classify_gradistat_texture_rules(points, basis = "gravel_sand_mud")
+
+  expect_equal(result$texture_class_id, points$expected)
+})
+
 test_that("GRADISTAT sand-silt-clay boundary behavior is deterministic", {
   points <- data.frame(
     sand = c(90, 50, 10, 60, 60, 5, 5),
