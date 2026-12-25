@@ -305,6 +305,12 @@ plot_trigon <- function(x,
 #' arbitrary spelling, punctuation, or suffix variants are not interpreted.
 #' Raw `gsd_tbl` input is not plotted directly for GRADISTAT ternary diagrams.
 #'
+#' For `basis = "gravel_sand_mud"`, the low-gravel part of the diagram is
+#' expanded so the slightly gravelly classes can be labelled. Class lines, axis
+#' ticks, and sample points share the same display transform, so every point is
+#' drawn in its classified region, but distances below 30% gravel are not to
+#' scale.
+#'
 #' For `scheme = "usda"` and data-frame inputs, the function accepts
 #' summarized `sand`, `silt`, and `clay` percentage columns or official
 #' `gs_fractions_wide(..., scheme = "usda")` output and draws USDA major-class

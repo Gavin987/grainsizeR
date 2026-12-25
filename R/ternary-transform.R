@@ -156,7 +156,10 @@ ternary_to_xy <- function(left, right, top, normalize = TRUE) {
   height <- sqrt(3) / 2
   gravel_ticks <- data.frame(
     label = c("Trace", "5", "30", "80", "100"),
-    visual_gravel = c(5, 10, 30, 80, 100),
+    visual_gravel = c(
+      .gradistat_trace_visual_gravel(),
+      .gradistat_display_gravel(c(5, 30, 80, 100))
+    ),
     stringsAsFactors = FALSE
   )
   p <- gravel_ticks$visual_gravel / 100

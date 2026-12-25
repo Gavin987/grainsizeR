@@ -65,18 +65,34 @@
   )
 }
 
+# Display heights for the expanded low-gravel part of the GRADISTAT diagram.
+# Gravel above 0 and below 5% is drawn between 5 and 10, and 5-30% between 10
+# and 30, so the slightly gravelly band has room for its labels. Class lines,
+# axis ticks, and sample points must all use this one transform; classification
+# always uses the measured percentages.
 .gradistat_trace_visual_gravel <- function() {
   5
 }
 
-.gradistat_visual_gravel_boundary <- function(threshold) {
-  # The gravel = 5 class boundary is drawn at the 10% visual height so the
-  # schematic slightly gravelly band has readable space above the Trace guide.
-  # This affects only the ternary plot framework, not classification rules.
-  if (identical(threshold, 5)) {
-    return(10)
-  }
-  threshold
+.gradistat_display_gravel <- function(gravel) {
+  trace <- .gradistat_trace_visual_gravel()
+  ifelse(
+    gravel <= 0,
+    0,
+    ifelse(
+      gravel < 5,
+      trace + gravel,
+      ifelse(gravel < 30, 10 + (gravel - 5) * 20 / 25, gravel)
+    )
+  )
+}
+
+# Move a composition to its display position, keeping the sand:mud ratio.
+.gradistat_display_composition <- function(gravel, sand, mud) {
+  shown <- .gradistat_display_gravel(gravel)
+  fine <- sand + mud
+  scale <- ifelse(fine > 0, (100 - shown) / fine, 0)
+  data.frame(gravel = shown, sand = sand * scale, mud = mud * scale)
 }
 
 .gradistat_ternary_segments <- function(basis = c("gravel_sand_mud", "sand_silt_clay_no_gravel")) {
@@ -95,7 +111,7 @@
     gravel_boundaries <- lapply(c(5, 30, 80), function(threshold) {
       line <- .gradistat_line_constant_component(
         component = "gravel",
-        threshold = .gradistat_visual_gravel_boundary(threshold),
+        threshold = .gradistat_display_gravel(threshold),
         basis = basis
       )
       line$boundary <- paste0("gravel = ", threshold)
@@ -215,7 +231,16 @@
   if (any(abs(sums - 100) > 1e-6)) {
     stop("GRADISTAT ternary plot percentages must sum to approximately 100 for the selected basis.", call. = FALSE)
   }
-  xy <- ternary_to_xy(x[[components["left"]]], x[[components["right"]]], x[[components["top"]]])
+  position <- if (basis == "gravel_sand_mud") {
+    .gradistat_display_composition(x$gravel, x$sand, x$mud)
+  } else {
+    x
+  }
+  xy <- ternary_to_xy(
+    position[[components["left"]]],
+    position[[components["right"]]],
+    position[[components["top"]]]
+  )
   out <- data.frame(
     x = xy$x,
     y = xy$y,

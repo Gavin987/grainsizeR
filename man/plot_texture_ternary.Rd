@@ -118,6 +118,12 @@ matching is case-insensitive, so \code{Sand} and \code{SAND} are treated as \cod
 arbitrary spelling, punctuation, or suffix variants are not interpreted.
 Raw \code{gsd_tbl} input is not plotted directly for GRADISTAT ternary diagrams.
 
+For \code{basis = "gravel_sand_mud"}, the low-gravel part of the diagram is
+expanded so the slightly gravelly classes can be labelled. Class lines, axis
+ticks, and sample points share the same display transform, so every point is
+drawn in its classified region, but distances below 30\% gravel are not to
+scale.
+
 For \code{scheme = "usda"} and data-frame inputs, the function accepts
 summarized \code{sand}, \code{silt}, and \code{clay} percentage columns or official
 \code{gs_fractions_wide(..., scheme = "usda")} output and draws USDA major-class

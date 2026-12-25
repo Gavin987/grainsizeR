@@ -11,6 +11,10 @@
 - `size_unit = "auto"` no longer reads micrometre data with a largest size below
   1000 as millimetres. When the largest label is above 10 and below 1000 the unit
   is ambiguous and must be set explicitly.
+- `plot_texture_ternary()` now draws samples with more than 0% and less than 30%
+  gravel with the same display transform as the GRADISTAT class lines. Previously
+  samples between 0% and 10% gravel appeared in the wrong class region.
+  Classification results were not affected.
 - `gs_d_values()` with `extrapolate = "warn_linear"` returns `NA` with a warning
   when a sample gives no usable slope, instead of stopping the whole call or
   returning non-finite sizes.
