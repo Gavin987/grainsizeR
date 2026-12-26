@@ -1,5 +1,11 @@
 # grainsizeR 0.3.0.9000
 
+## New statistics and options
+
+- `classify_texture()`, `gs_gradistat_sediment_name()`, and `plot_texture_ternary()` accept
+  `trace_threshold`, the gravel percentage up to which a sample counts as having no
+  gravel. The default of 0 is unchanged.
+
 ## Changes to match GRADISTAT v9.1
 
 - The sand/mud boundary of the `gravel_sand_mud` and `gradistat` schemes is now
@@ -8,6 +14,12 @@
   than 63 um; samples whose finest sieve is 63 um are unchanged.
 - Samples with exactly 5%, 30%, or 80% gravel now fall in the class below that
   boundary, as in GRADISTAT. For example, 5% gravel is slightly gravelly.
+- The silt/clay boundary of the `gradistat` scheme is now 2 um instead of 4 um.
+  GRADISTAT v9.1 separates very fine silt from clay at 9 phi (1.95 um). This
+  changes silt and clay percentages and the sand-silt-clay classes; gravel, sand,
+  and mud are not affected.
+- A silt:clay ratio of exactly 1:2 now gives the muddy class, as in the GRADISTAT
+  sand-silt-clay diagram.
 
 ## Bug fixes
 

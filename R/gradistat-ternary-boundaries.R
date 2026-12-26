@@ -88,8 +88,8 @@
 }
 
 # Move a composition to its display position, keeping the sand:mud ratio.
-.gradistat_display_composition <- function(gravel, sand, mud) {
-  shown <- .gradistat_display_gravel(gravel)
+.gradistat_display_composition <- function(gravel, sand, mud, trace_threshold = 0) {
+  shown <- ifelse(gravel <= trace_threshold, 0, .gradistat_display_gravel(gravel))
   fine <- sand + mud
   scale <- ifelse(fine > 0, (100 - shown) / fine, 0)
   data.frame(gravel = shown, sand = sand * scale, mud = mud * scale)
@@ -210,7 +210,7 @@
   labels
 }
 
-.gradistat_ternary_points <- function(x, basis, point_id = NULL, color_by = NULL) {
+.gradistat_ternary_points <- function(x, basis, point_id = NULL, color_by = NULL, trace_threshold = 0) {
   components <- .gradistat_ternary_components(basis)
   x <- .canonical_ternary_component_table(
     x,
@@ -232,7 +232,7 @@
     stop("GRADISTAT ternary plot percentages must sum to approximately 100 for the selected basis.", call. = FALSE)
   }
   position <- if (basis == "gravel_sand_mud") {
-    .gradistat_display_composition(x$gravel, x$sand, x$mud)
+    .gradistat_display_composition(x$gravel, x$sand, x$mud, trace_threshold)
   } else {
     x
   }

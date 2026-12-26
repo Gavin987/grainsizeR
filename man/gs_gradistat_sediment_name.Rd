@@ -6,7 +6,8 @@
 \usage{
 gs_gradistat_sediment_name(
   x,
-  basis = c("auto", "gravel_sand_mud", "sand_silt_clay_no_gravel")
+  basis = c("auto", "gravel_sand_mud", "sand_silt_clay_no_gravel"),
+  trace_threshold = 0
 )
 }
 \arguments{
@@ -19,6 +20,11 @@ columns, \code{sand}, \code{silt}, and \code{clay} columns, or both.}
 \code{"gravel_sand_mud"} when \code{gravel}, \code{sand}, and \code{mud} are available and
 \code{"sand_silt_clay_no_gravel"} when only \code{sand}, \code{silt}, and \code{clay} are
 available.}
+
+\item{trace_threshold}{Gravel percentage up to which a sample counts as
+having no gravel. The default \code{0} follows GRADISTAT v9.1, which names any
+sample with more than 0\% and up to 5\% gravel slightly gravelly. Used only
+with the GRADISTAT gravel-sand-mud basis.}
 }
 \value{
 A tibble containing the input rows with \code{textural_group_class_id},

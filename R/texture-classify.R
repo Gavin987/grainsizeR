@@ -303,6 +303,10 @@ gradistat_texture_percentages <- function(x,
 #' @param extrapolate Extrapolation behavior passed to `gs_fractions_wide()`.
 #' @param components Optional named character vector mapping left, right, and
 #'   top ternary axes to fraction components.
+#' @param trace_threshold Gravel percentage up to which a sample counts as
+#'   having no gravel. The default `0` follows GRADISTAT v9.1, which names any
+#'   sample with more than 0% and up to 5% gravel slightly gravelly. Used only
+#'   with the GRADISTAT gravel-sand-mud basis.
 #'
 #' @return A tibble with one row per sample and texture class assignment. USDA
 #'   rule classification returns the input rows with `texture_class_id`,
@@ -406,7 +410,9 @@ classify_texture <- function(x,
                              extrapolate = "error",
                              components = NULL,
                              basis = c("gravel_sand_mud", "sand_silt_clay_no_gravel"),
-                             include_sediment_name = FALSE) {
+                             include_sediment_name = FALSE,
+                             trace_threshold = 0) {
+  trace_threshold <- .validate_trace_threshold(trace_threshold)
   method <- match.arg(method)
   basis <- match.arg(basis)
   if (!is.logical(include_sediment_name) || length(include_sediment_name) != 1 || is.na(include_sediment_name)) {
@@ -464,10 +470,11 @@ classify_texture <- function(x,
       )
       result <- .classify_gradistat_texture_rules(
         x = gradistat_input,
-        basis = basis
+        basis = basis,
+        trace_threshold = trace_threshold
       )
       if (include_sediment_name) {
-        result <- gs_gradistat_sediment_name(result, basis = basis)
+        result <- gs_gradistat_sediment_name(result, basis = basis, trace_threshold = trace_threshold)
       }
       return(result)
     }

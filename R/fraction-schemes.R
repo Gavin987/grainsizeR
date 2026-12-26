@@ -11,6 +11,12 @@
 #' 62.5 micrometres (-1 and 4 phi) and give the same fractions. GRADISTAT v9.1
 #' interpolates its gravel/sand/mud percentages at these same phi values.
 #' `gravel_sand_mud` is the basis used for GRADISTAT-style texture classes.
+#' `wentworth_detailed` uses the silt and clay classes of Blott and Pye (2001),
+#' in which very fine silt extends to 2 micrometres and clay is finer than 2
+#' micrometres. This differs from Wentworth (1922), whose silt-clay boundary is
+#' 1/256 mm (3.90625 micrometres). GRADISTAT v9.1 places the same boundary at
+#' 9 phi (1.953125 micrometres), which the `gradistat` and `wentworth_detailed`
+#' schemes round to 2 micrometres.
 #'
 #' @return A tibble describing built-in fraction schemes.
 #' @export

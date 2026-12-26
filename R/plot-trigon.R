@@ -344,6 +344,9 @@ plot_trigon <- function(x,
 #' @param point_alpha Sample point alpha.
 #' @param color_by Optional column name in the summarized ternary table used to
 #'   map sample point color.
+#' @param trace_threshold Gravel percentage up to which points are drawn at the
+#'   no-gravel edge of the GRADISTAT gravel-sand-mud diagram. Use the same value
+#'   as in `classify_texture()`.
 #'
 #' @return A `ggplot` object.
 #' @export
@@ -399,8 +402,10 @@ plot_texture_ternary <- function(x,
                                  point_color = "black",
                                  point_alpha = 0.8,
                                  color_by = NULL,
-                                 label_style = c("inside", "callout", "none")) {
+                                 label_style = c("inside", "callout", "none"),
+                                 trace_threshold = 0) {
   basis <- match.arg(basis)
+  trace_threshold <- .validate_trace_threshold(trace_threshold)
   label_style <- match.arg(label_style)
   show_classes <- isTRUE(show_class_labels)
   scheme_value <- if (is.null(polygons)) .validate_texture_ternary_scheme(scheme) else as.character(scheme)[1]
@@ -442,7 +447,8 @@ plot_texture_ternary <- function(x,
       point_color = point_color,
       point_alpha = point_alpha,
       color_by = color_by,
-      label_style = label_style
+      label_style = label_style,
+      trace_threshold = trace_threshold
     ))
   }
 
@@ -483,9 +489,16 @@ plot_gradistat_texture_ternary <- function(x,
                                            point_color,
                                            point_alpha,
                                            color_by,
-                                           label_style) {
+                                           label_style,
+                                           trace_threshold = 0) {
   show_classes <- isTRUE(show_class_labels)
-  points <- .gradistat_ternary_points(x, basis = basis, point_id = point_id, color_by = color_by)
+  points <- .gradistat_ternary_points(
+    x,
+    basis = basis,
+    point_id = point_id,
+    color_by = color_by,
+    trace_threshold = trace_threshold
+  )
   axis_guides <- .gradistat_ternary_axis_guides(basis)
   p <- .ternary_base_plot(axis_guides)
 

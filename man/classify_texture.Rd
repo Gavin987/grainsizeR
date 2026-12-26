@@ -16,7 +16,8 @@ classify_texture(
   extrapolate = "error",
   components = NULL,
   basis = c("gravel_sand_mud", "sand_silt_clay_no_gravel"),
-  include_sediment_name = FALSE
+  include_sediment_name = FALSE,
+  trace_threshold = 0
 )
 }
 \arguments{
@@ -69,6 +70,11 @@ USDA classification ignores this argument.}
 \code{gs_gradistat_sediment_name()}. Missing subclass columns produce a partial
 sediment-name status instead of invented modifiers. USDA and polygon
 classification ignore this argument.}
+
+\item{trace_threshold}{Gravel percentage up to which a sample counts as
+having no gravel. The default \code{0} follows GRADISTAT v9.1, which names any
+sample with more than 0\% and up to 5\% gravel slightly gravelly. Used only
+with the GRADISTAT gravel-sand-mud basis.}
 }
 \value{
 A tibble with one row per sample and texture class assignment. USDA

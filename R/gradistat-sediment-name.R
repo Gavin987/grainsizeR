@@ -76,7 +76,7 @@
   )
 }
 
-.gradistat_class_from_components <- function(x, basis) {
+.gradistat_class_from_components <- function(x, basis, trace_threshold = 0) {
   required <- if (basis == "gravel_sand_mud") c("gravel", "sand", "mud") else c("sand", "silt", "clay")
   if (!all(required %in% names(x))) {
     return(list(class_id = rep(NA_character_, nrow(x)), class_name = rep(NA_character_, nrow(x))))
@@ -87,7 +87,7 @@
   if (!any(complete)) {
     return(list(class_id = class_id, class_name = class_name))
   }
-  classified <- .classify_gradistat_texture_rules(x[complete, , drop = FALSE], basis = basis)
+  classified <- .classify_gradistat_texture_rules(x[complete, , drop = FALSE], basis = basis, trace_threshold = trace_threshold)
   class_id[complete] <- classified$texture_class_id
   class_name[complete] <- classified$texture_class
   list(
@@ -150,6 +150,10 @@
 #'   `"gravel_sand_mud"` when `gravel`, `sand`, and `mud` are available and
 #'   `"sand_silt_clay_no_gravel"` when only `sand`, `silt`, and `clay` are
 #'   available.
+#' @param trace_threshold Gravel percentage up to which a sample counts as
+#'   having no gravel. The default `0` follows GRADISTAT v9.1, which names any
+#'   sample with more than 0% and up to 5% gravel slightly gravelly. Used only
+#'   with the GRADISTAT gravel-sand-mud basis.
 #'
 #' @return A tibble containing the input rows with `textural_group_class_id`,
 #'   `textural_group`, `mini_texture_class_id`, `mini_texture_class`,
@@ -175,7 +179,9 @@
 #'
 #' gs_gradistat_sediment_name(classified)
 gs_gradistat_sediment_name <- function(x,
-                                       basis = c("auto", "gravel_sand_mud", "sand_silt_clay_no_gravel")) {
+                                       basis = c("auto", "gravel_sand_mud", "sand_silt_clay_no_gravel"),
+                                       trace_threshold = 0) {
+  trace_threshold <- .validate_trace_threshold(trace_threshold)
   basis <- match.arg(basis)
   if (!is.data.frame(x)) {
     stop("`x` must be a data frame.", call. = FALSE)
@@ -200,7 +206,7 @@ gs_gradistat_sediment_name <- function(x,
   textural_group <- .gradistat_class_from_existing(out, "gravel_sand_mud")
   textural_group <- .fill_missing_gradistat_class(
     textural_group,
-    .gradistat_class_from_components(out, "gravel_sand_mud")
+    .gradistat_class_from_components(out, "gravel_sand_mud", trace_threshold)
   )
   mini_texture <- .gradistat_class_from_existing(out, "sand_silt_clay_no_gravel")
   mini_texture <- .fill_missing_gradistat_class(

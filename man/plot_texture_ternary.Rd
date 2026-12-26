@@ -28,7 +28,8 @@ plot_texture_ternary(
   point_color = "black",
   point_alpha = 0.8,
   color_by = NULL,
-  label_style = c("inside", "callout", "none")
+  label_style = c("inside", "callout", "none"),
+  trace_threshold = 0
 )
 }
 \arguments{
@@ -90,6 +91,10 @@ map sample point color.}
 \item{label_style}{Label style for GRADISTAT class labels. \code{"inside"} and
 \code{"callout"} use the current readable label placement, and \code{"none"}
 suppresses them.}
+
+\item{trace_threshold}{Gravel percentage up to which points are drawn at the
+no-gravel edge of the GRADISTAT gravel-sand-mud diagram. Use the same value
+as in \code{classify_texture()}.}
 }
 \value{
 A \code{ggplot} object.

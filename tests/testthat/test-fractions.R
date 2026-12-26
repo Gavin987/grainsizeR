@@ -80,7 +80,7 @@ test_that("gravel_sand_mud and Wentworth major share their boundaries", {
 test_that("gravel_sand_mud uses the GRADISTAT 62.5 um mud boundary", {
   x <- data.frame(
     sample_id = "boundary",
-    size_mm = c(2, 0.063, 0.0625, 0.004, 0.001),
+    size_mm = c(2, 0.063, 0.0625, 0.002, 0.001),
     retained = c(5, 45, 10, 20, 20)
   )
   gsd <- as_gsd_tbl(x, sample_id, size_mm, retained, value_type = "percent")

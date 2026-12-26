@@ -73,7 +73,7 @@
   out
 }
 
-.classify_gradistat_gravel_sand_mud <- function(gravel, sand, mud) {
+.classify_gradistat_gravel_sand_mud <- function(gravel, sand, mud, trace_threshold = 0) {
   # As in GRADISTAT v9.1: exactly 5, 30, or 80 percent gravel belongs to the
   # class below that boundary, whereas sand:mud ratios of 1:9, 1:1, and 9:1
   # belong to the sandier class.
@@ -92,13 +92,13 @@
   class_id[gravelly & ratio < 9 & ratio >= 1] <- "gravelly_muddy_sand"
   class_id[gravelly & ratio < 1] <- "gravelly_mud"
 
-  slightly <- is.na(class_id) & gravel > 0
+  slightly <- is.na(class_id) & gravel > trace_threshold
   class_id[slightly & ratio >= 9] <- "slightly_gravelly_sand"
   class_id[slightly & ratio < 9 & ratio >= 1] <- "slightly_gravelly_muddy_sand"
   class_id[slightly & ratio < 1 & ratio >= 1 / 9] <- "slightly_gravelly_sandy_mud"
   class_id[slightly & ratio < 1 / 9] <- "slightly_gravelly_mud"
 
-  no_gravel <- is.na(class_id) & gravel == 0
+  no_gravel <- is.na(class_id) & gravel <= trace_threshold
   class_id[no_gravel & ratio >= 9] <- "sand"
   class_id[no_gravel & ratio < 9 & ratio >= 1] <- "muddy_sand"
   class_id[no_gravel & ratio < 1 & ratio >= 1 / 9] <- "sandy_mud"
@@ -121,18 +121,18 @@
 
   sandy <- is.na(class_id) & sand >= 50
   class_id[sandy & ratio >= 2] <- "silty_sand"
-  class_id[sandy & ratio < 2 & ratio > 0.5] <- "muddy_sand"
-  class_id[sandy & ratio <= 0.5] <- "clayey_sand"
+  class_id[sandy & ratio < 2 & ratio >= 0.5] <- "muddy_sand"
+  class_id[sandy & ratio < 0.5] <- "clayey_sand"
 
   mixed <- is.na(class_id) & sand >= 10
   class_id[mixed & ratio >= 2] <- "sandy_silt"
-  class_id[mixed & ratio < 2 & ratio > 0.5] <- "sandy_mud"
-  class_id[mixed & ratio <= 0.5] <- "sandy_clay"
+  class_id[mixed & ratio < 2 & ratio >= 0.5] <- "sandy_mud"
+  class_id[mixed & ratio < 0.5] <- "sandy_clay"
 
   low_sand <- is.na(class_id)
   class_id[low_sand & ratio >= 2] <- "silt"
-  class_id[low_sand & ratio < 2 & ratio > 0.5] <- "mud"
-  class_id[low_sand & ratio <= 0.5] <- "clay"
+  class_id[low_sand & ratio < 2 & ratio >= 0.5] <- "mud"
+  class_id[low_sand & ratio < 0.5] <- "clay"
 
   data.frame(
     texture_class_id = class_id,
@@ -144,11 +144,12 @@
 
 .classify_gradistat_texture_rules <- function(x,
                                               basis = c("gravel_sand_mud", "sand_silt_clay_no_gravel"),
-                                              sum_tol = 1e-6) {
+                                              sum_tol = 1e-6,
+                                              trace_threshold = 0) {
   basis <- match.arg(basis)
   input <- .validate_gradistat_texture_input(x, basis = basis, sum_tol = sum_tol)
   classified <- if (basis == "gravel_sand_mud") {
-    .classify_gradistat_gravel_sand_mud(input$gravel, input$sand, input$mud)
+    .classify_gradistat_gravel_sand_mud(input$gravel, input$sand, input$mud, trace_threshold)
   } else {
     .classify_gradistat_sand_silt_clay_no_gravel(input$sand, input$silt, input$clay)
   }
@@ -171,4 +172,12 @@
   }
 
   tibble::as_tibble(out)
+}
+
+.validate_trace_threshold <- function(trace_threshold) {
+  if (!is.numeric(trace_threshold) || length(trace_threshold) != 1 ||
+    is.na(trace_threshold) || trace_threshold < 0 || trace_threshold >= 5) {
+    stop("`trace_threshold` must be one number from 0 to less than 5.", call. = FALSE)
+  }
+  trace_threshold
 }
