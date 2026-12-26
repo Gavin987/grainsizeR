@@ -4,7 +4,9 @@ parse_d_parameters <- function(parameters) {
 }
 
 parameter_method <- function(parameter) {
-  if (grepl("^D[0-9]+(\\.[0-9]+)?_um$", parameter)) {
+  if (grepl("pan_limit", parameter) || parameter == "pan_percent") {
+    "metadata"
+  } else if (grepl("^D[0-9]+(\\.[0-9]+)?_um$", parameter)) {
     "percentile"
   } else if (
     parameter %in% c(
@@ -50,7 +52,8 @@ parameter_unit <- function(parameter) {
       parameter == "mean_fw_um" ||
       parameter == "mean_moment_um" ||
       parameter == "sd_moment_um" ||
-      parameter == "fine_threshold_um"
+      parameter == "fine_threshold_um" ||
+      parameter == "pan_limit_um"
   ) {
     "um"
   } else if (grepl("^mode[0-9]+_(size_mm|class_lower_mm|class_upper_mm)$", parameter)) {
@@ -280,6 +283,42 @@ parameters_to_long <- function(wide) {
   out <- do.call(rbind, rows)
   rownames(out) <- NULL
   tibble::as_tibble(out)
+}
+
+# Mark every requested statistic that depends on an assumed pan limit.
+.flag_pan_limit_parameters <- function(wide, x, parameters, d_value_probs, fine_threshold_um, fraction_scheme) {
+  needs <- stats::setNames(d_value_probs, paste0(rep("D", length(d_value_probs)), d_value_probs))
+  for (group in intersect(names(.statistic_percentiles), parameters)) {
+    needs <- c(needs, vapply(.statistic_percentiles[[group]], min, numeric(1)))
+  }
+  if ("moments" %in% parameters) {
+    needs <- c(needs, moments = 0)
+  }
+  pan <- x[!is.na(x$pan_limit_um), ]
+  row <- match(wide$sample_id, pan$sample_id)
+  uses <- lapply(needs, function(need) !is.na(row) & pan$retained_percent[row] > need)
+
+  sizes <- list()
+  if ("indices" %in% parameters) {
+    sizes$fine_content <- fine_threshold_um
+  }
+  if ("fractions" %in% parameters) {
+    sizes$fractions <- mm_to_um(required_fraction_thresholds(scheme_components(fraction_scheme)))
+  }
+  for (name in names(sizes)) {
+    inside <- lapply(sizes[[name]], function(size) {
+      .inside_assumed_pan(rep(size, length(row)), pan$size_upper_um[row])
+    })
+    uses[[name]] <- !is.na(row) & Reduce(`|`, inside)
+  }
+  if (length(uses) == 0) {
+    return(wide)
+  }
+  wide$uses_pan_limit <- Reduce(`|`, uses)
+  for (name in names(uses)) {
+    wide[[paste0(name, "_uses_pan_limit")]] <- uses[[name]]
+  }
+  wide
 }
 
 .merge_new_parameter_columns <- function(wide, addition, columns = names(addition)) {
@@ -514,7 +553,12 @@ parameters_to_long <- function(wide) {
 #' @param fraction_unresolved Unresolved-threshold behavior passed to
 #'   `gs_fractions_wide()`.
 #'
-#' @return A tibble containing requested grain-size parameters.
+#' @return A tibble containing requested grain-size parameters. If a limit was
+#'   set with `gs_set_pan_limit()`, `pan_limit_um` and `pan_percent` describe the
+#'   pan, a column such as `D10_uses_pan_limit` or `sorting_uses_pan_limit` tells
+#'   for each requested statistic whether it depends on the limit, and
+#'   `uses_pan_limit` tells whether any does. Moments and fractions have one such
+#'   column each. In long output these are rows with the values 0 and 1.
 #' @export
 gs_parameters <- function(x,
                           parameters = c("D10", "D30", "D50", "D60", "D75", "indices"),
@@ -714,6 +758,13 @@ gs_parameters <- function(x,
   }
 
   wide <- tibble::as_tibble(wide)
+  if ("pan_limit_um" %in% names(x)) {
+    pan <- x[!is.na(x$pan_limit_um), ]
+    row <- match(wide$sample_id, pan$sample_id)
+    wide$pan_limit_um <- pan$pan_limit_um[row]
+    wide$pan_percent <- pan$retained_percent[row]
+    wide <- .flag_pan_limit_parameters(wide, x, parameters, d_value_probs, fine_threshold_um, fraction_scheme)
+  }
   if (output == "long") {
     return(parameters_to_long(wide))
   }

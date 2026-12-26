@@ -2,6 +2,17 @@
 
 ## Open classes and assumptions
 
+- New `gs_set_pan_limit()` closes the pan with a lower size limit chosen by the
+  user, for all samples or per sample. A limit of 8 phi reproduces the Folk and
+  Ward statistics of GRADISTAT v9.1 (except where more than 95% of a sample is in
+  the pan: GRADISTAT then places the 5 percent coarser size with a limit of 10
+  phi), 10 phi reproduces its logarithmic moments, and 1 um reproduces the Folk
+  and Ward statistics of G2Sd 2.2.2.
+- Results that depend on the limit are marked with `uses_pan_limit` next to
+  `pan_limit_um`. `gs_folk_ward()`, `gs_indices()`, `gs_d_spread()`, and
+  `gs_parameters()` mark each statistic, because they need different percentiles: with 10% in the pan, the
+  Folk and Ward mean is unaffected and the sorting is not. A size at or below the
+  limit is marked too, since 0% finer then follows from the assumption.
 - `extrapolate = "na"` is available in `gs_d_values()`, `gs_percent_finer()`,
   `gs_folk_ward()`, `gs_d_spread()`, `gs_indices()`, `gs_fractions()`,
   `gs_fractions_wide()`, `gs_parameters()`, and `classify_texture()`. Affected

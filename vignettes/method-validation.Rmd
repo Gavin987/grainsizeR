@@ -117,8 +117,17 @@ is not treated as `[0, 62.5]`.
 When a requested D-value or threshold falls inside an open-ended class,
 `extrapolate = "error"` reports the unresolved value. Users can explicitly set
 `extrapolate = "warn_linear"` when extrapolation is acceptable for their
-workflow. `extrapolate = "na"` returns `NA` for the unresolved values and keeps
-the results of all other samples.
+workflow.
+
+`extrapolate = "na"` returns `NA` for the unresolved values and keeps the
+results of all other samples. To calculate values inside the pan, state a lower
+size limit with `gs_set_pan_limit()`. Results that depend on it are
+marked.
+
+```{r}
+sample_1 <- subset(gs_long, sample_id == "S01")
+gs_d_values(gs_set_pan_limit(sample_1, limit = 1), probs = c(5, 10, 50))
+```
 
 `gs_diagnostics()` can be used before summary calculations to identify samples
 with unresolved D-values, unresolved clay/silt thresholds, open-ended terminal

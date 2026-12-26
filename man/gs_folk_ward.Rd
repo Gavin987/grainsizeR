@@ -24,6 +24,11 @@ included?}
 \value{
 A tibble with one row per sample and Folk and Ward graphical
 statistics.
+
+If a limit was set with \code{gs_set_pan_limit()}, \code{pan_limit_um} holds it, the columns
+\code{mean_uses_pan_limit}, \code{sorting_uses_pan_limit}, \code{skewness_uses_pan_limit},
+and \code{kurtosis_uses_pan_limit} tell which statistics depend on it, and
+\code{uses_pan_limit} tells whether any does.
 }
 \description{
 \code{gs_folk_ward()} calculates Folk and Ward graphical statistics from

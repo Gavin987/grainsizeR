@@ -25,6 +25,9 @@ reference:
       - is_gsd_tbl
       - validate_gsd_tbl
       - gs_diagnostics
+  - title: Pan assumptions
+    contents:
+      - gs_set_pan_limit
   - title: Unit conversion
     contents:
       - mm_to_um

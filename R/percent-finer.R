@@ -63,7 +63,11 @@ percent_finer_one_sample <- function(curve, threshold_um, scale, extrapolate) {
     function(t) nominally_equivalent_boundary_um(t, curve$boundary_um),
     numeric(1)
   )
-  has_equivalent <- !is.na(equivalent_boundary_um) & would_be_extrapolated
+  # A limit assumed with gs_set_pan_limit() is not measured resolution, so it
+  # does not displace the equivalent sieve either.
+  measured_scale <- if ("is_pan_limit" %in% names(curve)) curve_scale[!curve$is_pan_limit] else curve_scale
+  outside_measured <- threshold_scale < min(measured_scale) | threshold_scale > max(measured_scale)
+  has_equivalent <- !is.na(equivalent_boundary_um) & outside_measured
 
   extrapolated <- would_be_extrapolated & !has_equivalent & extrapolate != "na"
 
@@ -72,7 +76,7 @@ percent_finer_one_sample <- function(curve, threshold_um, scale, extrapolate) {
       "Requested thresholds for sample `",
       sample_id,
       "` fall outside the finite boundary size range. ",
-      "Use `extrapolate = \"na\"` for missing values.",
+      .open_class_hint(any(threshold_um[extrapolated] < min(curve$boundary_um)), "extrapolate"),
       call. = FALSE
     )
   }
@@ -196,5 +200,8 @@ gs_percent_finer <- function(x,
 
   out <- do.call(rbind, unname(out))
   rownames(out) <- NULL
-  tibble::as_tibble(out)
+  out <- tibble::as_tibble(out)
+  .flag_pan_limit(out, x, function(pan, limit, upper) {
+    .inside_assumed_pan(out$threshold_um, upper)
+  })
 }

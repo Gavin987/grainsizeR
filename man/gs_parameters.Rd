@@ -78,7 +78,12 @@ to \code{gs_quality_flags()}.}
 \code{gs_fractions_wide()}.}
 }
 \value{
-A tibble containing requested grain-size parameters.
+A tibble containing requested grain-size parameters. If a limit was
+set with \code{gs_set_pan_limit()}, \code{pan_limit_um} and \code{pan_percent} describe the
+pan, a column such as \code{D10_uses_pan_limit} or \code{sorting_uses_pan_limit} tells
+for each requested statistic whether it depends on the limit, and
+\code{uses_pan_limit} tells whether any does. Moments and fractions have one such
+column each. In long output these are rows with the values 0 and 1.
 }
 \description{
 \code{gs_parameters()} is a minimal user-facing summary interface for selected

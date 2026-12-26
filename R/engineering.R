@@ -49,7 +49,11 @@ engineering_one_sample <- function(sample_id, percentiles, fine_content, interpo
 #' @param extrapolate Extrapolation behavior passed to `gs_d_values()` and
 #'   `gs_percent_finer()`.
 #'
-#' @return A tibble with one row per sample and grain-size indices.
+#' @return A tibble with one row per sample and grain-size indices. If a limit was
+#'   set with `gs_set_pan_limit()`, `pan_limit_um` holds it, the columns
+#'   `Cu_uses_pan_limit`, `Cc_uses_pan_limit`, `So_trask_uses_pan_limit`,
+#'   `Sk_trask_uses_pan_limit`, and `fine_content_uses_pan_limit` tell which indices depend on it, and
+#'   `uses_pan_limit` tells whether any does.
 #' @export
 gs_indices <- function(x,
                        fine_threshold_um = 62.5,
@@ -88,7 +92,17 @@ gs_indices <- function(x,
 
   out <- do.call(rbind, unname(out))
   rownames(out) <- NULL
-  tibble::as_tibble(out)
+  out <- .flag_pan_limit_by_statistic(
+    tibble::as_tibble(out),
+    x,
+    "indices"
+  )
+  if ("uses_pan_limit" %in% names(out)) {
+    fine_uses <- fine_content$uses_pan_limit[match(out$sample_id, fine_content$sample_id)]
+    out$fine_content_uses_pan_limit <- fine_uses
+    out$uses_pan_limit <- out$uses_pan_limit | fine_uses
+  }
+  out
 }
 
 #' Calculate additional grain-size indices

@@ -15,7 +15,7 @@ quality_flags_one_sample <- function(sample_data,
                                      fine_pan_info_percent,
                                      fine_pan_warning_percent) {
   sample_id <- sample_data$sample_id[1]
-  fine_tail <- sample_data[sample_data$is_open_lower, , drop = FALSE]
+  fine_tail <- sample_data[.fine_tail_rows(sample_data), , drop = FALSE]
   fine_pan_percent <- if (nrow(fine_tail) == 0) NA_real_ else sum(fine_tail$retained_percent, na.rm = TRUE)
   has_open_fine <- nrow(fine_tail) > 0 && fine_pan_percent > 0
 

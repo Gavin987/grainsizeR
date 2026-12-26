@@ -111,7 +111,7 @@ percentile_one_sample <- function(curve, probs, scale, extrapolate) {
       ", ",
       format(observed_max, digits = 8),
       "]. ",
-      "Use `extrapolate = \"na\"` for missing values.",
+      .open_class_hint(any(probs < observed_min), "extrapolate"),
       call. = FALSE
     )
   }
@@ -234,6 +234,9 @@ gs_d_values <- function(x,
   out <- do.call(rbind, unname(percentiles))
   rownames(out) <- NULL
   out <- tibble::as_tibble(out)
+  flagged <- .flag_pan_limit(out, x, function(pan, limit, upper) out$percentile < pan)
+  flag_columns <- setdiff(names(flagged), names(out))
+  out <- flagged
 
   if (output_unit == "mm") {
     out <- out[c(
@@ -243,7 +246,8 @@ gs_d_values <- function(x,
       "grain_size_um",
       "grain_size_phi",
       "interpolation_scale",
-      "extrapolated"
+      "extrapolated",
+      flag_columns
     )]
   } else if (output_unit == "phi") {
     out <- out[c(
@@ -253,7 +257,8 @@ gs_d_values <- function(x,
       "grain_size_um",
       "grain_size_mm",
       "interpolation_scale",
-      "extrapolated"
+      "extrapolated",
+      flag_columns
     )]
   }
 

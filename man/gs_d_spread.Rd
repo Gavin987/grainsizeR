@@ -23,7 +23,11 @@ values are \code{"um"} and \code{"mm"}.}
 }
 \value{
 A tibble with one row per sample and D-spread descriptor columns,
-including \code{quartile_deviation_phi} (Krumbein, 1938).
+including \code{quartile_deviation_phi} (Krumbein, 1938). If a limit
+was set with \code{gs_set_pan_limit()}, \code{pan_limit_um} holds it, the columns
+\code{D90_D10_uses_pan_limit}, \code{D75_D25_uses_pan_limit},
+and \code{quartile_deviation_uses_pan_limit} tell which
+descriptors depend on it, and \code{uses_pan_limit} tells whether any does.
 }
 \description{
 \code{gs_d_spread()} calculates D-value spread descriptors commonly reported in

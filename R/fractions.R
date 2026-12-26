@@ -100,7 +100,7 @@ percent_finer_lookup <- function(x, thresholds_mm, interpolation_scale, extrapol
             "Requested fraction threshold falls inside an open-ended (pan) ",
             "class with nonzero retained mass for sample `", sample_id,
             "`. ",
-            "Use `extrapolate = \"na\"` for missing values.",
+            .open_class_hint(TRUE, "extrapolate"),
             call. = FALSE
           )
         } else if (extrapolate == "na") {
@@ -387,7 +387,10 @@ gs_fractions <- function(x,
   )
   out <- do.call(rbind, out)
   rownames(out) <- NULL
-  tibble::as_tibble(out)
+  .flag_pan_limit(tibble::as_tibble(out), x, function(pan, limit, upper) {
+    .inside_assumed_pan(out$lower_um, upper) |
+      .inside_assumed_pan(out$upper_um, upper)
+  })
 }
 
 #' Calculate grain-size fraction percentages in wide form
@@ -400,7 +403,9 @@ gs_fractions <- function(x,
 #'
 #' @inheritParams gs_fractions
 #'
-#' @return A tibble with one row per sample and component percentage columns.
+#' @return A tibble with one row per sample and component percentage columns. If a
+#'   limit was set with `gs_set_pan_limit()`, `pan_limit_um` holds it and
+#'   `uses_pan_limit` tells whether any component depends on it.
 #' @export
 gs_fractions_wide <- function(x,
                               scheme = "wentworth_major",
@@ -424,6 +429,11 @@ gs_fractions_wide <- function(x,
     values <- fractions$percent[fractions$component == component]
     names(values) <- fractions$sample_id[fractions$component == component]
     out[[paste0(component, "_percent")]] <- unname(values[out$sample_id])
+  }
+
+  if ("uses_pan_limit" %in% names(fractions)) {
+    out$pan_limit_um <- fractions$pan_limit_um[match(sample_ids, fractions$sample_id)]
+    out$uses_pan_limit <- sample_ids %in% fractions$sample_id[fractions$uses_pan_limit]
   }
 
   out

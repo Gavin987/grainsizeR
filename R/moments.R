@@ -30,7 +30,7 @@ prepare_moment_sample <- function(sample_data, open_end) {
       "Sample `",
       sample_data$sample_id[1],
       "` has nonzero retained percent in open-ended classes. ",
-      "Use `open_end = \"na\"` for missing values.",
+      .open_class_hint(any(sample_data$retained_percent[sample_data$is_open_lower] > 0), "open_end"),
       call. = FALSE
     )
   }
@@ -173,5 +173,5 @@ gs_moments <- function(x,
   out <- lapply(split_data, moments_one_sample, method = method, open_end = open_end)
   out <- do.call(rbind, unname(out))
   rownames(out) <- NULL
-  tibble::as_tibble(out)
+  .flag_pan_limit(tibble::as_tibble(out), x, function(pan, limit, upper) pan > 0)
 }

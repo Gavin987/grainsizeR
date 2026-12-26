@@ -194,12 +194,12 @@ usda_texture_percentages <- function(x,
     if (length(missing_cols) > 0) {
       stop("Required USDA fraction columns are missing: ", paste(missing_cols, collapse = ", "), call. = FALSE)
     }
-    return(tibble::tibble(
+    return(.copy_pan_flags(tibble::tibble(
       sample_id = fractions$sample_id,
       sand = fractions$sand_percent,
       silt = fractions$silt_percent,
       clay = fractions$clay_percent
-    ))
+    ), fractions))
   }
 
   if (is.data.frame(x) && all(c("left", "right", "top") %in% names(x))) {
@@ -264,6 +264,15 @@ gradistat_texture_percentages <- function(x,
     out$sand <- fractions$sand_percent
     out$silt <- fractions$silt_percent
     out$clay <- fractions$clay_percent
+  }
+  .copy_pan_flags(out, fractions)
+}
+
+.copy_pan_flags <- function(out, fractions) {
+  if ("uses_pan_limit" %in% names(fractions)) {
+    row <- match(out$sample_id, fractions$sample_id)
+    out$pan_limit_um <- fractions$pan_limit_um[row]
+    out$uses_pan_limit <- fractions$uses_pan_limit[row]
   }
   out
 }
@@ -583,5 +592,5 @@ classify_texture <- function(x,
   })
   out <- do.call(rbind, rows)
   rownames(out) <- NULL
-  tibble::as_tibble(out)
+  .copy_pan_flags(tibble::as_tibble(out), fractions)
 }

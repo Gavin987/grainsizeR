@@ -18,6 +18,7 @@ test_that("preferred API functions and compatibility aliases are exported", {
     "gs_folk_ward",
     "gs_moments",
     "gs_parameters",
+    "gs_set_pan_limit",
     "particle_size_systems",
     "gs_fraction_schemes",
     "gs_fractions",

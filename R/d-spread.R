@@ -73,7 +73,11 @@ d_spread_values <- function(percentiles, scale) {
 #' @param extrapolate Extrapolation behavior passed to `gs_d_values()`.
 #'
 #' @return A tibble with one row per sample and D-spread descriptor columns,
-#'   including `quartile_deviation_phi` (Krumbein, 1938).
+#'   including `quartile_deviation_phi` (Krumbein, 1938). If a limit
+#'   was set with `gs_set_pan_limit()`, `pan_limit_um` holds it, the columns
+#'   `D90_D10_uses_pan_limit`, `D75_D25_uses_pan_limit`,
+#'   and `quartile_deviation_uses_pan_limit` tell which
+#'   descriptors depend on it, and `uses_pan_limit` tells whether any does.
 #' @export
 #'
 #' @examples
@@ -107,5 +111,9 @@ gs_d_spread <- function(x,
     extrapolate = extrapolate
   )
 
-  d_spread_values(percentiles, scale = scale)
+  .flag_pan_limit_by_statistic(
+    d_spread_values(percentiles, scale = scale),
+    x,
+    "d_spread"
+  )
 }

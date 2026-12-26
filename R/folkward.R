@@ -72,6 +72,11 @@ folkward_one_sample <- function(sample_id, percentiles, interpolation_scale, inc
 #'
 #' @return A tibble with one row per sample and Folk and Ward graphical
 #'   statistics.
+#'
+#'   If a limit was set with `gs_set_pan_limit()`, `pan_limit_um` holds it, the columns
+#'   `mean_uses_pan_limit`, `sorting_uses_pan_limit`, `skewness_uses_pan_limit`,
+#'   and `kurtosis_uses_pan_limit` tell which statistics depend on it, and
+#'   `uses_pan_limit` tells whether any does.
 #' @export
 gs_folk_ward <- function(x,
                          interpolation_scale = "phi",
@@ -101,7 +106,11 @@ gs_folk_ward <- function(x,
 
   out <- do.call(rbind, unname(out))
   rownames(out) <- NULL
-  tibble::as_tibble(out)
+  .flag_pan_limit_by_statistic(
+    tibble::as_tibble(out),
+    x,
+    "folk_ward"
+  )
 }
 
 #' Calculate Folk and Ward graphical grain-size statistics

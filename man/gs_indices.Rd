@@ -23,7 +23,11 @@ and \code{gs_percent_finer()}.}
 \code{gs_percent_finer()}.}
 }
 \value{
-A tibble with one row per sample and grain-size indices.
+A tibble with one row per sample and grain-size indices. If a limit was
+set with \code{gs_set_pan_limit()}, \code{pan_limit_um} holds it, the columns
+\code{Cu_uses_pan_limit}, \code{Cc_uses_pan_limit}, \code{So_trask_uses_pan_limit},
+\code{Sk_trask_uses_pan_limit}, and \code{fine_content_uses_pan_limit} tell which indices depend on it, and
+\code{uses_pan_limit} tells whether any does.
 }
 \description{
 \code{gs_indices()} calculates additional grain-size indices from

@@ -34,7 +34,9 @@ The default \code{"error"} avoids silent extrapolation into open-ended terminal
 classes. \code{"na"} returns \code{NA} for components bounded inside the pan.}
 }
 \value{
-A tibble with one row per sample and component percentage columns.
+A tibble with one row per sample and component percentage columns. If a
+limit was set with \code{gs_set_pan_limit()}, \code{pan_limit_um} holds it and
+\code{uses_pan_limit} tells whether any component depends on it.
 }
 \description{
 \code{gs_fractions_wide()} is a convenience wrapper around \code{gs_fractions()} that

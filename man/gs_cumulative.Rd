@@ -11,7 +11,8 @@ gs_cumulative(x)
 }
 \value{
 A tibble with sample identifiers, finite grain-size boundaries, and
-cumulative percent finer and coarser values at each boundary.
+cumulative percent finer and coarser values at each boundary. Objects from
+\code{gs_set_pan_limit()} add \code{is_pan_limit}, which marks the assumed boundary.
 }
 \description{
 \code{gs_cumulative()} converts retained class data in a \code{gsd_tbl} into finite
