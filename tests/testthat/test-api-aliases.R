@@ -12,7 +12,7 @@ test_that("gs_d_values matches gs_percentile", {
   expect_equal(preferred, compatible)
 })
 
-test_that("gs_grain_size_indices matches gs_engineering", {
+test_that("gs_indices matches gs_engineering", {
   gsd <- as_gsd_tbl(
     ragged_input_phase2,
     sample_id,
@@ -20,10 +20,22 @@ test_that("gs_grain_size_indices matches gs_engineering", {
     retained_proportion
   )
 
-  preferred <- gs_grain_size_indices(gsd)
+  preferred <- gs_indices(gsd)
   compatible <- gs_engineering(gsd)
 
   expect_equal(preferred, compatible)
+  expect_equal(gs_grain_size_indices(gsd), preferred)
+})
+
+test_that("gs_gradistat_name matches its former name", {
+  x <- data.frame(
+    sample_id = "A", gravel = 0, sand = 95, mud = 5,
+    fine_sand = 70, medium_sand = 25
+  )
+
+  preferred <- gs_gradistat_name(x, basis = "gravel_sand_mud")
+  expect_equal(gs_gradistat_sediment_name(x, basis = "gravel_sand_mud"), preferred)
+  expect_true("sediment_name" %in% names(preferred))
 })
 
 test_that("gs_folk_ward matches gs_folkward", {

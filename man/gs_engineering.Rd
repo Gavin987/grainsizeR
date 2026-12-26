@@ -7,14 +7,14 @@
 gs_engineering(...)
 }
 \arguments{
-\item{...}{Arguments forwarded to \code{gs_grain_size_indices()}.}
+\item{...}{Arguments forwarded to \code{gs_indices()}.}
 }
 \value{
 A tibble with one row per sample and grain-size indices.
 }
 \description{
 \code{gs_engineering()} is a compatibility alias for
-\code{gs_grain_size_indices()}. It returns grain-size index values only; it does
+\code{gs_indices()}. It returns grain-size index values only; it does
 not implement complete civil-engineering classification systems such as
 AASHTO or USCS.
 }

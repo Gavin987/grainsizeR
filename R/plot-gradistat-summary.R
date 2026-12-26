@@ -170,7 +170,7 @@ gradistat_summary_data_internal <- function(x,
   )
 
   indices <- safe_gradistat_component(
-    gs_grain_size_indices(
+    gs_indices(
       sample_x,
       interpolation_scale = interpolation_scale,
       extrapolate = extrapolate

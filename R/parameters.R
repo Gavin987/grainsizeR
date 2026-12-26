@@ -615,7 +615,7 @@ parameters_to_long <- function(wide) {
 #'
 #' `gs_parameters()` is a minimal user-facing summary interface for selected
 #' D-values returned by `gs_d_values()`, additional grain-size indices returned
-#' by `gs_grain_size_indices()`, GRADISTAT-style D-spread descriptors returned
+#' by `gs_indices()`, GRADISTAT-style D-spread descriptors returned
 #' by `gs_d_spread()`, Folk and Ward graphical statistics returned by
 #' `gs_folk_ward()`, midpoint moment statistics returned by `gs_moments()`,
 #' modal class descriptors returned by `gs_modes()`, and particle-size fractions

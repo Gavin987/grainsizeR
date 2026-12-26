@@ -52,7 +52,7 @@ distribution, cumulative, fraction, and texture ternary plots.
 | Cumulative curve | `plot_cumulative()` | ggplot output with optional D-value markers. |
 | Fraction plot | `plot_fractions()` | ggplot stacked bars by sample. |
 | Texture classification | `classify_texture()` | USDA and GRADISTAT rule paths plus user polygons. |
-| Sediment names | `gs_gradistat_sediment_name()` | GRADISTAT-style composition from texture classes. |
+| Sediment names | `gs_gradistat_name()` | GRADISTAT-style composition from texture classes. |
 | Texture ternary plots | `plot_texture_ternary()` | Preferred terminology-correct alias; `plot_texture_triangle()` remains available for compatibility. |
 
 Short aliases such as `gs_fw57()`, `gs_frac()`, `gs_diag()`, and `gs_qc()` are
@@ -189,7 +189,7 @@ ssc_classified
 ## Sediment Names
 
 ```{r}
-gs_gradistat_sediment_name(gsm_classified)
+gs_gradistat_name(gsm_classified)
 ```
 
 ## Distribution and Cumulative Plots

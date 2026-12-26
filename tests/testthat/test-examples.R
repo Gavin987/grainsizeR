@@ -69,7 +69,7 @@ test_that("documented example data and workflow functions run", {
     )),
     "tbl_df"
   )
-  expect_s3_class(suppressWarnings(gs_grain_size_indices(gs, extrapolate = "warn_linear")), "tbl_df")
+  expect_s3_class(suppressWarnings(gs_indices(gs, extrapolate = "warn_linear")), "tbl_df")
   expect_s3_class(suppressWarnings(gs_folk_ward(gs, extrapolate = "warn_linear")), "tbl_df")
   expect_s3_class(suppressWarnings(gs_moments(gs, open_end = "extend_phi")), "tbl_df")
   expect_s3_class(gs_fractions_wide(gs, scheme = "wentworth_major"), "tbl_df")

@@ -41,7 +41,7 @@ reference:
       - gs_d_spread
   - title: Grain-size indices
     contents:
-      - gs_grain_size_indices
+      - gs_indices
       - gs_parameters
       - gs_describe_parameters
       - gs_desc
@@ -75,7 +75,7 @@ reference:
       - reconstruction_to_texture_polygons
       - validate_texture_polygons
       - classify_texture
-      - gs_gradistat_sediment_name
+      - gs_gradistat_name
       - ternary_to_xy
   - title: Plotting
     contents:
@@ -89,6 +89,8 @@ reference:
     contents:
       - gs_percentile
       - gs_engineering
+      - gs_grain_size_indices
+      - gs_gradistat_sediment_name
       - gs_folkward
       - gs_diag
       - plot_trigon

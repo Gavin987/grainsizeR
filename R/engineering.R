@@ -31,7 +31,7 @@ engineering_one_sample <- function(sample_id, percentiles, fine_content, interpo
 
 #' Calculate additional grain-size indices
 #'
-#' `gs_grain_size_indices()` calculates additional grain-size indices from
+#' `gs_indices()` calculates additional grain-size indices from
 #' boundary-based D-value interpolation and a fine-content threshold. Returned
 #' indices include coefficient of uniformity (`Cu`), coefficient of curvature
 #' (`Cc`), Trask sorting, Trask skewness, fine content, and fine equivalent.
@@ -51,10 +51,10 @@ engineering_one_sample <- function(sample_id, percentiles, fine_content, interpo
 #'
 #' @return A tibble with one row per sample and grain-size indices.
 #' @export
-gs_grain_size_indices <- function(x,
-                                  fine_threshold_um = 62.5,
-                                  interpolation_scale = "phi",
-                                  extrapolate = "error") {
+gs_indices <- function(x,
+                       fine_threshold_um = 62.5,
+                       interpolation_scale = "phi",
+                       extrapolate = "error") {
   validate_gsd_tbl(x)
   interpolation_scale <- match.arg(interpolation_scale, c("phi", "log_um", "linear_um"))
   extrapolate <- match.arg(extrapolate, c("error", "warn_linear"))
@@ -94,14 +94,14 @@ gs_grain_size_indices <- function(x,
 #' Calculate additional grain-size indices
 #'
 #' `gs_engineering()` is a compatibility alias for
-#' `gs_grain_size_indices()`. It returns grain-size index values only; it does
+#' `gs_indices()`. It returns grain-size index values only; it does
 #' not implement complete civil-engineering classification systems such as
 #' AASHTO or USCS.
 #'
-#' @param ... Arguments forwarded to `gs_grain_size_indices()`.
+#' @param ... Arguments forwarded to `gs_indices()`.
 #'
 #' @return A tibble with one row per sample and grain-size indices.
 #' @export
 gs_engineering <- function(...) {
-  gs_grain_size_indices(...)
+  gs_indices(...)
 }

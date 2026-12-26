@@ -344,7 +344,7 @@ parameters_ref_table <- function(gsd,
   if ("indices" %in% parameters) {
     out <- .merge_new_parameter_columns(
       out,
-      gs_grain_size_indices(
+      gs_indices(
         gsd,
         fine_threshold_um = fine_threshold_um,
         interpolation_scale = interpolation_scale,
@@ -535,7 +535,7 @@ test_that("standalone percentile and fraction-family functions remain independen
   expect_s3_class(suppressWarnings(gs_percent_finer(gsd, sizes = c(62.5, 63), extrapolate = "warn_linear")), "tbl_df")
   expect_s3_class(suppressWarnings(gs_fractions(gsd, scheme = "wentworth_major", extrapolate = "warn_linear")), "tbl_df")
   expect_s3_class(suppressWarnings(gs_d_spread(gsd, extrapolate = "warn_linear")), "tbl_df")
-  expect_s3_class(suppressWarnings(gs_grain_size_indices(gsd, extrapolate = "warn_linear")), "tbl_df")
+  expect_s3_class(suppressWarnings(gs_indices(gsd, extrapolate = "warn_linear")), "tbl_df")
   expect_s3_class(suppressWarnings(gs_engineering(gsd, extrapolate = "warn_linear")), "tbl_df")
   expect_s3_class(suppressWarnings(gs_folk_ward(gsd, extrapolate = "warn_linear")), "tbl_df")
 })

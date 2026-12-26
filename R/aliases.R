@@ -97,3 +97,31 @@ gs_qc <- function(...) {
 plot_texture_triangle <- function(...) {
   plot_texture_ternary(...)
 }
+
+#' Former name of `gs_indices()`
+#'
+#' `gs_grain_size_indices()` is the name that [gs_indices()] had up to version
+#' 0.3.0. It is kept as a compatibility alias so that existing scripts continue
+#' to work.
+#'
+#' @param ... Arguments passed to [gs_indices()].
+#'
+#' @return The return value from [gs_indices()].
+#' @export
+gs_grain_size_indices <- function(...) {
+  gs_indices(...)
+}
+
+#' Former name of `gs_gradistat_name()`
+#'
+#' `gs_gradistat_sediment_name()` is the name that [gs_gradistat_name()] had up
+#' to version 0.3.0. It is kept as a compatibility alias so that existing
+#' scripts continue to work.
+#'
+#' @param ... Arguments passed to [gs_gradistat_name()].
+#'
+#' @return The return value from [gs_gradistat_name()].
+#' @export
+gs_gradistat_sediment_name <- function(...) {
+  gs_gradistat_name(...)
+}

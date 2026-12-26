@@ -67,7 +67,7 @@ USDA classification ignores this argument.}
 
 \item{include_sediment_name}{Logical. For GRADISTAT rule classification,
 \code{TRUE} appends GRADISTAT-style sediment-name fields using
-\code{gs_gradistat_sediment_name()}. Missing subclass columns produce a partial
+\code{gs_gradistat_name()}. Missing subclass columns produce a partial
 sediment-name status instead of invented modifiers. USDA and polygon
 classification ignore this argument.}
 

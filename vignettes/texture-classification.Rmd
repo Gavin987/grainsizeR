@@ -172,7 +172,7 @@ the selected basis; grainsizeR does not silently normalize invalid sums.
 `TEXTURAL GROUP` and `SEDIMENT NAME` are distinct GRADISTAT-style outputs.
 Sediment-name composition can be requested during GRADISTAT classification with
 `include_sediment_name = TRUE`, or added afterward with
-`gs_gradistat_sediment_name()`. If dominant size-subclass columns are missing,
+`gs_gradistat_name()`. If dominant size-subclass columns are missing,
 the textural group is returned as a partial sediment name.
 
 The same supported bases can be drawn as texture ternary plots.

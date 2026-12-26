@@ -2,7 +2,7 @@
 
 ## New statistics and options
 
-- `classify_texture()`, `gs_gradistat_sediment_name()`, and `plot_texture_ternary()` accept
+- `classify_texture()`, `gs_gradistat_name()`, and `plot_texture_ternary()` accept
   `trace_threshold`, the gravel percentage up to which a sample counts as having no
   gravel. The default of 0 is unchanged.
 
@@ -20,6 +20,12 @@
   and mud are not affected.
 - A silt:clay ratio of exactly 1:2 now gives the muddy class, as in the GRADISTAT
   sand-silt-clay diagram.
+
+## Shorter function names
+
+- `gs_grain_size_indices()` is now `gs_indices()`, and
+  `gs_gradistat_sediment_name()` is now `gs_gradistat_name()`. The former names
+  still work.
 
 ## Bug fixes
 

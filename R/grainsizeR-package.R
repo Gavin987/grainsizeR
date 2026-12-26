@@ -20,7 +20,7 @@
 #' 2. Inspect and validate the resulting `gsd_tbl`.
 #' 3. Calculate D-values with `gs_d_values()`.
 #' 4. Calculate additional grain-size indices with
-#'    `gs_grain_size_indices()`.
+#'    `gs_indices()`.
 #' 5. Calculate Folk and Ward statistics with `gs_folk_ward()`.
 #' 6. Optionally calculate moments with explicit open-end handling using
 #'    `gs_moments()`.

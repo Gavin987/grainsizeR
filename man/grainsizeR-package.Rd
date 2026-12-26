@@ -27,7 +27,7 @@ A typical workflow is:
 \item Inspect and validate the resulting \code{gsd_tbl}.
 \item Calculate D-values with \code{gs_d_values()}.
 \item Calculate additional grain-size indices with
-\code{gs_grain_size_indices()}.
+\code{gs_indices()}.
 \item Calculate Folk and Ward statistics with \code{gs_folk_ward()}.
 \item Optionally calculate moments with explicit open-end handling using
 \code{gs_moments()}.

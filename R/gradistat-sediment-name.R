@@ -128,7 +128,7 @@
 
 #' Compose GRADISTAT-style sediment names
 #'
-#' `gs_gradistat_sediment_name()` appends GRADISTAT-style sediment-name fields
+#' `gs_gradistat_name()` appends GRADISTAT-style sediment-name fields
 #' to a data frame. It is intended for data already classified with
 #' `classify_texture(..., scheme = "gradistat", method = "rules")`, or for data
 #' frames containing the GRADISTAT major components needed to compute the
@@ -177,10 +177,10 @@
 #'   basis = "gravel_sand_mud"
 #' )
 #'
-#' gs_gradistat_sediment_name(classified)
-gs_gradistat_sediment_name <- function(x,
-                                       basis = c("auto", "gravel_sand_mud", "sand_silt_clay_no_gravel"),
-                                       trace_threshold = 0) {
+#' gs_gradistat_name(classified)
+gs_gradistat_name <- function(x,
+                              basis = c("auto", "gravel_sand_mud", "sand_silt_clay_no_gravel"),
+                              trace_threshold = 0) {
   trace_threshold <- .validate_trace_threshold(trace_threshold)
   basis <- match.arg(basis)
   if (!is.data.frame(x)) {

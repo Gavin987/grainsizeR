@@ -83,7 +83,7 @@ A tibble containing requested grain-size parameters.
 \description{
 \code{gs_parameters()} is a minimal user-facing summary interface for selected
 D-values returned by \code{gs_d_values()}, additional grain-size indices returned
-by \code{gs_grain_size_indices()}, GRADISTAT-style D-spread descriptors returned
+by \code{gs_indices()}, GRADISTAT-style D-spread descriptors returned
 by \code{gs_d_spread()}, Folk and Ward graphical statistics returned by
 \code{gs_folk_ward()}, midpoint moment statistics returned by \code{gs_moments()},
 modal class descriptors returned by \code{gs_modes()}, and particle-size fractions

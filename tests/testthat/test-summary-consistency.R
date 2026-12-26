@@ -37,11 +37,11 @@ test_that("gs_parameters d_values agree with gs_d_values", {
   }
 })
 
-test_that("gs_parameters indices agree with gs_grain_size_indices", {
+test_that("gs_parameters indices agree with gs_indices", {
   gs <- read_summary_consistency_gsd()
 
   params <- suppressWarnings(gs_parameters(gs, parameters = "indices", extrapolate = "warn_linear"))
-  direct <- suppressWarnings(gs_grain_size_indices(gs, extrapolate = "warn_linear"))
+  direct <- suppressWarnings(gs_indices(gs, extrapolate = "warn_linear"))
   direct <- match_by_sample(params, direct)
 
   for (col in intersect(names(params), names(direct))) {

@@ -171,7 +171,7 @@ suppressWarnings(gs_moments(
 
 `gs_parameters()` is a reporting convenience wrapper around lower-level
 functions. It does not introduce new calculations; tests compare its output
-against `gs_d_values()`, `gs_grain_size_indices()`, `gs_folk_ward()`, and
+against `gs_d_values()`, `gs_indices()`, `gs_folk_ward()`, and
 `gs_fractions_wide()`.
 
 ```{r}

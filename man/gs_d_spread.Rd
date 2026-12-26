@@ -42,7 +42,7 @@ ratio columns are calculated from positive metric D-values.
 Qd = (D25_phi - D75_phi) / 2, reported in phi units regardless of \code{scale}
 (Krumbein's original measure is a phi-scale transform of Trask's (1932)
 metric quartile ratio, the same lineage as \code{So_trask} in
-\code{gs_grain_size_indices()}). It is always positive under the package's
+\code{gs_indices()}). It is always positive under the package's
 D-value convention, where \code{D_p} is the grain size at which \code{p} percent of
 the sample is finer, because D25 is a larger phi value (finer material)
 than D75.

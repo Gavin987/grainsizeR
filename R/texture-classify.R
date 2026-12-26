@@ -292,7 +292,7 @@ gradistat_texture_percentages <- function(x,
 #'   USDA classification ignores this argument.
 #' @param include_sediment_name Logical. For GRADISTAT rule classification,
 #'   `TRUE` appends GRADISTAT-style sediment-name fields using
-#'   `gs_gradistat_sediment_name()`. Missing subclass columns produce a partial
+#'   `gs_gradistat_name()`. Missing subclass columns produce a partial
 #'   sediment-name status instead of invented modifiers. USDA and polygon
 #'   classification ignore this argument.
 #' @param normalize Normalization mode passed to `gs_fractions_wide()`.
@@ -474,7 +474,7 @@ classify_texture <- function(x,
         trace_threshold = trace_threshold
       )
       if (include_sediment_name) {
-        result <- gs_gradistat_sediment_name(result, basis = basis, trace_threshold = trace_threshold)
+        result <- gs_gradistat_name(result, basis = basis, trace_threshold = trace_threshold)
       }
       return(result)
     }

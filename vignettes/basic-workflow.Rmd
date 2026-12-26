@@ -123,7 +123,7 @@ head(suppressWarnings(gs_percent_finer(
 ## Grain-Size Indices
 
 ```{r}
-head(suppressWarnings(gs_grain_size_indices(
+head(suppressWarnings(gs_indices(
   gs,
   extrapolate = "warn_linear"
 )))
