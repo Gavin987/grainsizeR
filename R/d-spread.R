@@ -93,7 +93,7 @@ d_spread_values <- function(percentiles, scale) {
 gs_d_spread <- function(x,
                         scale = c("um", "mm"),
                         interpolation_scale = c("phi", "log_um", "linear_um"),
-                        extrapolate = c("error", "warn_linear")) {
+                        extrapolate = c("error", "warn_linear", "na")) {
   validate_gsd_tbl(x)
   scale <- match.arg(scale)
   interpolation_scale <- match.arg(interpolation_scale)

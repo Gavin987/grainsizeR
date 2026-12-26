@@ -65,14 +65,14 @@ percent_finer_one_sample <- function(curve, threshold_um, scale, extrapolate) {
   )
   has_equivalent <- !is.na(equivalent_boundary_um) & would_be_extrapolated
 
-  extrapolated <- would_be_extrapolated & !has_equivalent
+  extrapolated <- would_be_extrapolated & !has_equivalent & extrapolate != "na"
 
   if (any(extrapolated) && extrapolate == "error") {
     stop(
       "Requested thresholds for sample `",
       sample_id,
-      "` fall outside the finite boundary size range. Use ",
-      "`extrapolate = \"warn_linear\"` to extrapolate.",
+      "` fall outside the finite boundary size range. ",
+      "Use `extrapolate = \"na\"` for missing values.",
       call. = FALSE
     )
   }
@@ -164,7 +164,8 @@ percent_finer_one_sample <- function(curve, threshold_um, scale, extrapolate) {
 #'   observed finite boundary size range, including thresholds inside
 #'   open-ended terminal classes. `"error"` throws an error, and
 #'   `"warn_linear"` warns, linearly extrapolates on the selected scale, and
-#'   marks affected rows with `extrapolated = TRUE`.
+#'   marks affected rows with `extrapolated = TRUE`. `"na"` returns `NA` for
+#'   the affected thresholds without extrapolating.
 #' @param scale Compatibility alias for `interpolation_scale`.
 #'
 #' @return A tibble with one row per sample and requested threshold.
@@ -173,7 +174,7 @@ gs_percent_finer <- function(x,
                              sizes,
                              size_unit = "um",
                              interpolation_scale = c("phi", "log_um", "linear_um"),
-                             extrapolate = c("error", "warn_linear"),
+                             extrapolate = c("error", "warn_linear", "na"),
                              scale = NULL) {
   validate_gsd_tbl(x)
   if (!is.null(scale)) {

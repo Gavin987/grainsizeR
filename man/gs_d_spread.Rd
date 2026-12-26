@@ -8,7 +8,7 @@ gs_d_spread(
   x,
   scale = c("um", "mm"),
   interpolation_scale = c("phi", "log_um", "linear_um"),
-  extrapolate = c("error", "warn_linear")
+  extrapolate = c("error", "warn_linear", "na")
 )
 }
 \arguments{

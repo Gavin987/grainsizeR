@@ -31,7 +31,7 @@ throws an error.}
 
 \item{extrapolate}{Extrapolation behavior passed to \code{gs_percent_finer()}.
 The default \code{"error"} avoids silent extrapolation into open-ended terminal
-classes.}
+classes. \code{"na"} returns \code{NA} for components bounded inside the pan.}
 }
 \value{
 A tibble with one row per sample and scheme component.
@@ -51,7 +51,9 @@ Fraction and texture functions automatically use the normalized particle-size
 scale from \code{gsd_tbl}; users do not need to specify millimetres or
 micrometres after import.
 Thresholds above the largest observed finite boundary resolve to 100 percent
-finer. Thresholds below the smallest observed finite boundary resolve to
+finer. If material was retained on the coarsest sieve, this assumes that all
+of it is finer than the threshold, and \code{extrapolate = "na"} returns \code{NA}
+instead. Thresholds below the smallest observed finite boundary resolve to
 0 percent finer \strong{only when the excluded open-lower (pan) class carries no
 retained mass} - in that case there is genuinely nothing finer than the
 threshold, and 0 percent is exact, not an assumption. When the pan class

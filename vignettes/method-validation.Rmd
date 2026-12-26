@@ -117,7 +117,8 @@ is not treated as `[0, 62.5]`.
 When a requested D-value or threshold falls inside an open-ended class,
 `extrapolate = "error"` reports the unresolved value. Users can explicitly set
 `extrapolate = "warn_linear"` when extrapolation is acceptable for their
-workflow.
+workflow. `extrapolate = "na"` returns `NA` for the unresolved values and keeps
+the results of all other samples.
 
 `gs_diagnostics()` can be used before summary calculations to identify samples
 with unresolved D-values, unresolved clay/silt thresholds, open-ended terminal

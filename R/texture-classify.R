@@ -107,6 +107,40 @@ classify_usda_texture_rules <- function(x,
                                         extrapolate,
                                         sum_tol = 1e-6) {
   input <- usda_texture_percentages(x, normalize, interpolation_scale, unresolved, extrapolate)
+  .classify_resolved_rows(
+    input,
+    components = c("sand", "silt", "clay"),
+    allow_unresolved = extrapolate == "na",
+    status_column = "rule_status",
+    classify = function(input) .classify_usda_texture_percentages(input, sum_tol)
+  )
+}
+
+# With `extrapolate = "na"`, rows with unresolved components keep their place
+# in the output with an `NA` class instead of stopping the whole call.
+.classify_resolved_rows <- function(input, components, allow_unresolved, status_column, classify) {
+  unresolved <- !stats::complete.cases(input[components])
+  if (!allow_unresolved || !any(unresolved)) {
+    return(classify(input))
+  }
+  filled <- input
+  filled[unresolved, components] <- 0
+  filled[unresolved, components[1]] <- 100
+  out <- classify(filled)
+  added <- setdiff(names(out), names(input))
+  keep <- c("classification_method", "ternary_basis")
+  for (column in setdiff(added, keep)) {
+    out[[column]][unresolved] <- NA
+  }
+  out[unresolved, components] <- input[unresolved, components]
+  out[[status_column]][unresolved] <- "unresolved"
+  if ("notes" %in% names(out)) {
+    out$notes[unresolved] <- "Fractions could not be resolved from the measured classes."
+  }
+  out
+}
+
+.classify_usda_texture_percentages <- function(input, sum_tol) {
   invalid <- !is.finite(input$sand) | !is.finite(input$silt) | !is.finite(input$clay) |
     input$sand < 0 | input$sand > 100 |
     input$silt < 0 | input$silt > 100 |
@@ -301,6 +335,7 @@ gradistat_texture_percentages <- function(x,
 #' @param unresolved Unresolved-threshold behavior passed to
 #'   `gs_fractions_wide()`.
 #' @param extrapolate Extrapolation behavior passed to `gs_fractions_wide()`.
+#'   With `"na"`, samples whose fractions cannot be resolved get an `NA` class.
 #' @param components Optional named character vector mapping left, right, and
 #'   top ternary axes to fraction components.
 #' @param trace_threshold Gravel percentage up to which a sample counts as
@@ -421,7 +456,7 @@ classify_texture <- function(x,
   normalize <- match.arg(normalize, c("none", "fine_earth"))
   interpolation_scale <- match.arg(interpolation_scale, c("phi", "log_um", "linear_um"))
   unresolved <- match.arg(unresolved, c("warn_na", "error"))
-  extrapolate <- match.arg(extrapolate, c("error", "warn_linear"))
+  extrapolate <- match.arg(extrapolate, c("error", "warn_linear", "na"))
 
   if (!is.null(texture_polygons)) {
     if (!is.null(polygons)) {
@@ -468,10 +503,14 @@ classify_texture <- function(x,
         unresolved = unresolved,
         extrapolate = extrapolate
       )
-      result <- .classify_gradistat_texture_rules(
-        x = gradistat_input,
-        basis = basis,
-        trace_threshold = trace_threshold
+      result <- .classify_resolved_rows(
+        gradistat_input,
+        components = if (basis == "gravel_sand_mud") c("gravel", "sand", "mud") else c("sand", "silt", "clay"),
+        allow_unresolved = extrapolate == "na",
+        status_column = "classification_status",
+        classify = function(input) {
+          .classify_gradistat_texture_rules(input, basis = basis, trace_threshold = trace_threshold)
+        }
       )
       if (include_sediment_name) {
         result <- gs_gradistat_name(result, basis = basis, trace_threshold = trace_threshold)

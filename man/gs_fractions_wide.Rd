@@ -31,7 +31,7 @@ throws an error.}
 
 \item{extrapolate}{Extrapolation behavior passed to \code{gs_percent_finer()}.
 The default \code{"error"} avoids silent extrapolation into open-ended terminal
-classes.}
+classes. \code{"na"} returns \code{NA} for components bounded inside the pan.}
 }
 \value{
 A tibble with one row per sample and component percentage columns.

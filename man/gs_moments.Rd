@@ -7,7 +7,7 @@
 gs_moments(
   x,
   method = c("logarithmic_phi", "arithmetic_um"),
-  open_end = c("error", "extend_phi", "omit")
+  open_end = c("error", "extend_phi", "omit", "na")
 )
 }
 \arguments{
@@ -20,7 +20,8 @@ gs_moments(
 open-ended classes contain retained material, \code{"extend_phi"} estimates
 open-ended midpoints by extending adjacent intervals in phi space, and
 \code{"omit"} drops open-ended classes and renormalizes the remaining retained
-percentages.}
+percentages. \code{"na"} returns \code{NA} for samples with retained material in
+open-ended classes, so other samples are still calculated.}
 }
 \value{
 A tibble with one row per sample and moment statistics.

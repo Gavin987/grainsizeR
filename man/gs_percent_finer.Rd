@@ -9,7 +9,7 @@ gs_percent_finer(
   sizes,
   size_unit = "um",
   interpolation_scale = c("phi", "log_um", "linear_um"),
-  extrapolate = c("error", "warn_linear"),
+  extrapolate = c("error", "warn_linear", "na"),
   scale = NULL
 )
 }
@@ -29,7 +29,8 @@ interpolates directly in micrometers.}
 observed finite boundary size range, including thresholds inside
 open-ended terminal classes. \code{"error"} throws an error, and
 \code{"warn_linear"} warns, linearly extrapolates on the selected scale, and
-marks affected rows with \code{extrapolated = TRUE}.}
+marks affected rows with \code{extrapolated = TRUE}. \code{"na"} returns \code{NA} for
+the affected thresholds without extrapolating.}
 
 \item{scale}{Compatibility alias for \code{interpolation_scale}.}
 }

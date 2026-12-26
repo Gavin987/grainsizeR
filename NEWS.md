@@ -1,5 +1,16 @@
 # grainsizeR 0.3.0.9000
 
+## Open classes and assumptions
+
+- `extrapolate = "na"` is available in `gs_d_values()`, `gs_percent_finer()`,
+  `gs_folk_ward()`, `gs_d_spread()`, `gs_indices()`, `gs_fractions()`,
+  `gs_fractions_wide()`, `gs_parameters()`, and `classify_texture()`. Affected
+  values are `NA` and other samples are still calculated. `gs_moments()` accepts
+  `open_end = "na"`. Defaults are unchanged.
+- With `extrapolate = "na"`, a fraction boundary above the coarsest sieve gives `NA`
+  when material was retained on that sieve. The other settings still count all of
+  that material as finer than the boundary.
+
 ## New statistics and options
 
 - `classify_texture()`, `gs_gradistat_name()`, and `plot_texture_ternary()` accept

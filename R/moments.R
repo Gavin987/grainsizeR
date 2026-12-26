@@ -20,7 +20,7 @@ prepare_moment_sample <- function(sample_data, open_end) {
   sample_data <- sample_data[order(sample_data$bin_id), ]
   open_class <- sample_data$is_open_lower | sample_data$is_open_upper
   open_nonzero <- any(sample_data$retained_percent[open_class] > 0)
-  if (open_end == "error" && !open_nonzero) {
+  if (open_end %in% c("error", "na") && !open_nonzero) {
     # Empty open-ended classes have no midpoint and carry no weight.
     sample_data <- sample_data[!open_class, ]
   }
@@ -29,8 +29,8 @@ prepare_moment_sample <- function(sample_data, open_end) {
     stop(
       "Sample `",
       sample_data$sample_id[1],
-      "` has nonzero retained percent in open-ended classes. Use ",
-      "`open_end = \"extend_phi\"` or `open_end = \"omit\"` to calculate moments.",
+      "` has nonzero retained percent in open-ended classes. ",
+      "Use `open_end = \"na\"` for missing values.",
       call. = FALSE
     )
   }
@@ -72,11 +72,14 @@ prepare_moment_sample <- function(sample_data, open_end) {
 }
 
 population_moments <- function(values, weights) {
+  if (anyNA(values)) {
+    return(list(mean = NA_real_, sd = NA_real_, skewness = NA_real_, kurtosis = NA_real_))
+  }
   weights <- weights / sum(weights) * 100
   mean_value <- sum(weights * values) / 100
   sd_value <- sqrt(sum(weights * (values - mean_value)^2) / 100)
 
-  if (sd_value == 0) {
+  if (sd_value < 1e-9) {
     skewness <- NA_real_
     kurtosis <- NA_real_
   } else {
@@ -142,13 +145,14 @@ moments_one_sample <- function(sample_data, method, open_end) {
 #'   open-ended classes contain retained material, `"extend_phi"` estimates
 #'   open-ended midpoints by extending adjacent intervals in phi space, and
 #'   `"omit"` drops open-ended classes and renormalizes the remaining retained
-#'   percentages.
+#'   percentages. `"na"` returns `NA` for samples with retained material in
+#'   open-ended classes, so other samples are still calculated.
 #'
 #' @return A tibble with one row per sample and moment statistics.
 #' @export
 gs_moments <- function(x,
                        method = c("logarithmic_phi", "arithmetic_um"),
-                       open_end = c("error", "extend_phi", "omit")) {
+                       open_end = c("error", "extend_phi", "omit", "na")) {
   validate_gsd_tbl(x)
   method <- match.arg(method)
   open_end <- match.arg(open_end)

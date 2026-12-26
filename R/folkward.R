@@ -75,7 +75,7 @@ folkward_one_sample <- function(sample_id, percentiles, interpolation_scale, inc
 #' @export
 gs_folk_ward <- function(x,
                          interpolation_scale = "phi",
-                         extrapolate = c("error", "warn_linear"),
+                         extrapolate = c("error", "warn_linear", "na"),
                          include_descriptions = TRUE) {
   validate_gsd_tbl(x)
   interpolation_scale <- match.arg(interpolation_scale, c("phi", "log_um", "linear_um"))

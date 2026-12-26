@@ -57,7 +57,7 @@ gs_indices <- function(x,
                        extrapolate = "error") {
   validate_gsd_tbl(x)
   interpolation_scale <- match.arg(interpolation_scale, c("phi", "log_um", "linear_um"))
-  extrapolate <- match.arg(extrapolate, c("error", "warn_linear"))
+  extrapolate <- match.arg(extrapolate, c("error", "warn_linear", "na"))
 
   percentiles <- gs_d_values(
     x,

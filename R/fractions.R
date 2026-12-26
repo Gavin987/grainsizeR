@@ -12,7 +12,8 @@ required_fraction_thresholds <- function(components) {
   )))
 }
 
-percent_finer_lookup <- function(x, thresholds_mm, interpolation_scale, extrapolate, unresolved) {
+# `split_curve` lets gs_parameters() pass curves that it has already calculated.
+percent_finer_lookup <- function(x, thresholds_mm, interpolation_scale, extrapolate, unresolved, split_curve = NULL) {
   sample_ids <- unique(as.character(x$sample_id))
   normalized_x <- .gsd_tbl_with_normalized_mm_sizes(x)
 
@@ -33,7 +34,7 @@ percent_finer_lookup <- function(x, thresholds_mm, interpolation_scale, extrapol
   unresolved_seen <- FALSE
   for (sample_id in sample_ids) {
     sample_x <- split_x[[sample_id]]
-    curve <- gs_cumulative(sample_x)
+    curve <- if (is.null(split_curve)) gs_cumulative(sample_x) else split_curve[[sample_id]]
     finite_mm <- curve$boundary_mm
     min_mm <- min(finite_mm)
     max_mm <- max(finite_mm)
@@ -58,14 +59,12 @@ percent_finer_lookup <- function(x, thresholds_mm, interpolation_scale, extrapol
     resolved_lookup <- NULL
     if (any(in_range)) {
       # One batched call per sample for every in-range threshold, instead of
-      # one call per threshold: `gs_percent_finer()` already vectorizes over
-      # `sizes` and only needs to rebuild the cumulative curve once.
+      # one call per threshold.
       resolved_lookup <- tryCatch(
-        gs_percent_finer(
-          sample_x,
-          sizes = thresholds_mm[in_range],
-          size_unit = "mm",
-          interpolation_scale = interpolation_scale,
+        percent_finer_one_sample(
+          curve,
+          threshold_um = mm_to_um(thresholds_mm[in_range]),
+          scale = interpolation_scale,
           extrapolate = extrapolate
         ),
         error = function(err) NULL
@@ -100,19 +99,27 @@ percent_finer_lookup <- function(x, thresholds_mm, interpolation_scale, extrapol
           stop(
             "Requested fraction threshold falls inside an open-ended (pan) ",
             "class with nonzero retained mass for sample `", sample_id,
-            "`. Use `extrapolate = \"warn_linear\"` to extrapolate.",
+            "`. ",
+            "Use `extrapolate = \"na\"` for missing values.",
             call. = FALSE
+          )
+        } else if (extrapolate == "na") {
+          rows[[row_id]] <- tibble::tibble(
+            sample_id = sample_id,
+            threshold_mm = threshold,
+            threshold_um = mm_to_um(threshold),
+            percent_finer = NA_real_,
+            resolved = FALSE
           )
         } else {
           # extrapolate == "warn_linear": defer to gs_percent_finer()'s own
           # linear extrapolation (with its own warning) instead of
           # hard-coding a value.
           extrapolated_lookup <- tryCatch(
-            gs_percent_finer(
-              sample_x,
-              sizes = threshold,
-              size_unit = "mm",
-              interpolation_scale = interpolation_scale,
+            percent_finer_one_sample(
+              curve,
+              threshold_um = mm_to_um(threshold),
+              scale = interpolation_scale,
               extrapolate = "warn_linear"
             ),
             error = function(err) NULL
@@ -140,12 +147,16 @@ percent_finer_lookup <- function(x, thresholds_mm, interpolation_scale, extrapol
           }
         }
       } else if (threshold > max_mm && !threshold_has_equivalent) {
+        # Material retained on the coarsest sieve has no known upper limit, so
+        # its share above this threshold is unknown.
+        coarse_retained <- sum(sample_x$retained_percent[sample_x$is_open_upper], na.rm = TRUE)
+        coarse_unknown <- coarse_retained > 0 && extrapolate == "na"
         rows[[row_id]] <- tibble::tibble(
           sample_id = sample_id,
           threshold_mm = threshold,
           threshold_um = mm_to_um(threshold),
-          percent_finer = 100,
-          resolved = TRUE
+          percent_finer = if (coarse_unknown) NA_real_ else 100,
+          resolved = !coarse_unknown
         )
       } else if (is.null(resolved_lookup)) {
         unresolved_seen <- TRUE
@@ -279,7 +290,9 @@ fractions_one_sample <- function(sample_id, components, lookup, scheme, normaliz
 #' scale from `gsd_tbl`; users do not need to specify millimetres or
 #' micrometres after import.
 #' Thresholds above the largest observed finite boundary resolve to 100 percent
-#' finer. Thresholds below the smallest observed finite boundary resolve to
+#' finer. If material was retained on the coarsest sieve, this assumes that all
+#' of it is finer than the threshold, and `extrapolate = "na"` returns `NA`
+#' instead. Thresholds below the smallest observed finite boundary resolve to
 #' 0 percent finer **only when the excluded open-lower (pan) class carries no
 #' retained mass** - in that case there is genuinely nothing finer than the
 #' threshold, and 0 percent is exact, not an assumption. When the pan class
@@ -333,7 +346,7 @@ fractions_one_sample <- function(sample_id, components, lookup, scheme, normaliz
 #'   throws an error.
 #' @param extrapolate Extrapolation behavior passed to `gs_percent_finer()`.
 #'   The default `"error"` avoids silent extrapolation into open-ended terminal
-#'   classes.
+#'   classes. `"na"` returns `NA` for components bounded inside the pan.
 #'
 #' @return A tibble with one row per sample and scheme component.
 #' @export
@@ -348,7 +361,7 @@ gs_fractions <- function(x,
   normalize <- match.arg(normalize)
   interpolation_scale <- match.arg(interpolation_scale, c("phi", "log_um", "linear_um"))
   unresolved <- match.arg(unresolved)
-  extrapolate <- match.arg(extrapolate, c("error", "warn_linear"))
+  extrapolate <- match.arg(extrapolate, c("error", "warn_linear", "na"))
 
   .validate_fraction_normalize_scheme(scheme, normalize)
   components <- scheme_components(scheme)

@@ -7,7 +7,7 @@
 gs_folk_ward(
   x,
   interpolation_scale = "phi",
-  extrapolate = c("error", "warn_linear"),
+  extrapolate = c("error", "warn_linear", "na"),
   include_descriptions = TRUE
 )
 }

@@ -99,7 +99,8 @@ percentile_one_sample <- function(curve, probs, scale, extrapolate) {
   scale_value <- percentile_scale_values(curve, scale)
   observed_min <- min(curve$percent_finer)
   observed_max <- max(curve$percent_finer)
-  extrapolated <- probs < observed_min | probs > observed_max
+  outside <- probs < observed_min | probs > observed_max
+  extrapolated <- outside & extrapolate != "na"
 
   if (any(extrapolated) && extrapolate == "error") {
     stop(
@@ -109,7 +110,8 @@ percentile_one_sample <- function(curve, probs, scale, extrapolate) {
       format(observed_min, digits = 8),
       ", ",
       format(observed_max, digits = 8),
-      "]. Use `extrapolate = \"warn_linear\"` to extrapolate.",
+      "]. ",
+      "Use `extrapolate = \"na\"` for missing values.",
       call. = FALSE
     )
   }
@@ -138,7 +140,7 @@ percentile_one_sample <- function(curve, probs, scale, extrapolate) {
   # with all mass in one class, has no usable slope to extrapolate from.
   undefined <- !is.finite(interpolated_scale)
   interpolated_scale[undefined] <- NA_real_
-  if (any(undefined)) {
+  if (any(undefined & !(outside & extrapolate == "na"))) {
     warning(
       "Requested percentiles for sample `",
       sample_id,
@@ -192,6 +194,7 @@ percentile_one_sample <- function(curve, probs, scale, extrapolate) {
 #'   `"warn_linear"` warns and linearly extrapolates on the selected scale. If
 #'   the curve gives no usable slope (for example, all mass in one class), the
 #'   value is `NA` with a warning and other samples are still calculated.
+#'   `"na"` returns `NA` for the affected percentiles without extrapolating.
 #' @param scale Compatibility alias for `interpolation_scale`.
 #'
 #' @return A tibble with one row per sample and requested percentile.
@@ -200,7 +203,7 @@ gs_d_values <- function(x,
                         probs = c(5, 10, 16, 25, 30, 50, 60, 75, 84, 90, 95),
                         interpolation_scale = c("phi", "log_um", "linear_um"),
                         output_unit = c("um", "mm", "phi"),
-                        extrapolate = c("error", "warn_linear"),
+                        extrapolate = c("error", "warn_linear", "na"),
                         scale = NULL) {
   validate_gsd_tbl(x)
   if (!is.null(scale)) {
@@ -271,7 +274,7 @@ gs_percentile <- function(x,
                           probs = c(5, 10, 16, 25, 30, 50, 60, 75, 84, 90, 95),
                           interpolation_scale = c("phi", "log_um", "linear_um"),
                           output_unit = c("um", "mm", "phi"),
-                          extrapolate = c("error", "warn_linear"),
+                          extrapolate = c("error", "warn_linear", "na"),
                           scale = NULL) {
   gs_d_values(
     x = x,

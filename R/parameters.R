@@ -349,157 +349,6 @@ parameters_to_long <- function(wide) {
   tibble::as_tibble(out)
 }
 
-.parameters_percent_finer_lookup_from_curve <- function(x,
-                                                        split_curve,
-                                                        thresholds_mm,
-                                                        interpolation_scale,
-                                                        extrapolate,
-                                                        unresolved) {
-  sample_ids <- unique(as.character(x$sample_id))
-  normalized_x <- .gsd_tbl_with_normalized_mm_sizes(x)
-
-  if (length(thresholds_mm) == 0) {
-    return(tibble::tibble(
-      sample_id = character(),
-      threshold_mm = numeric(),
-      threshold_um = numeric(),
-      percent_finer = numeric(),
-      resolved = logical()
-    ))
-  }
-
-  split_x <- split(normalized_x, normalized_x$sample_id, drop = TRUE)
-  rows <- list()
-  row_id <- 1
-  unresolved_seen <- FALSE
-
-  for (sample_id in sample_ids) {
-    sample_x <- split_x[[sample_id]]
-    curve <- split_curve[[sample_id]]
-    finite_mm <- curve$boundary_mm
-    min_mm <- min(finite_mm)
-    max_mm <- max(finite_mm)
-
-    equivalent_boundary <- vapply(
-      thresholds_mm,
-      function(t) nominally_equivalent_boundary_mm(t, finite_mm),
-      numeric(1)
-    )
-    has_equivalent <- !is.na(equivalent_boundary)
-
-    in_range <- (thresholds_mm >= min_mm & thresholds_mm <= max_mm) | has_equivalent
-    resolved_lookup <- NULL
-    if (any(in_range)) {
-      resolved_lookup <- tryCatch(
-        percent_finer_one_sample(
-          curve,
-          threshold_um = mm_to_um(thresholds_mm[in_range]),
-          scale = interpolation_scale,
-          extrapolate = extrapolate
-        ),
-        error = function(err) NULL
-      )
-    }
-
-    for (i in seq_along(thresholds_mm)) {
-      threshold <- thresholds_mm[i]
-      threshold_has_equivalent <- has_equivalent[i]
-
-      if (threshold < min_mm && !threshold_has_equivalent) {
-        pan_retained <- sum(sample_x$retained_percent[sample_x$is_open_lower], na.rm = TRUE)
-        if (!is.finite(pan_retained) || pan_retained <= 0) {
-          rows[[row_id]] <- tibble::tibble(
-            sample_id = sample_id,
-            threshold_mm = threshold,
-            threshold_um = mm_to_um(threshold),
-            percent_finer = 0,
-            resolved = TRUE
-          )
-        } else if (extrapolate == "error") {
-          stop(
-            "Requested fraction threshold falls inside an open-ended (pan) ",
-            "class with nonzero retained mass for sample `", sample_id,
-            "`. Use `extrapolate = \"warn_linear\"` to extrapolate.",
-            call. = FALSE
-          )
-        } else {
-          extrapolated_lookup <- tryCatch(
-            percent_finer_one_sample(
-              curve,
-              threshold_um = mm_to_um(threshold),
-              scale = interpolation_scale,
-              extrapolate = "warn_linear"
-            ),
-            error = function(err) NULL
-          )
-          if (is.null(extrapolated_lookup)) {
-            unresolved_seen <- TRUE
-            if (unresolved == "error") {
-              stop("Required fraction thresholds could not be resolved.", call. = FALSE)
-            }
-            rows[[row_id]] <- tibble::tibble(
-              sample_id = sample_id,
-              threshold_mm = threshold,
-              threshold_um = mm_to_um(threshold),
-              percent_finer = NA_real_,
-              resolved = FALSE
-            )
-          } else {
-            rows[[row_id]] <- tibble::tibble(
-              sample_id = sample_id,
-              threshold_mm = threshold,
-              threshold_um = mm_to_um(threshold),
-              percent_finer = extrapolated_lookup$percent_finer[1],
-              resolved = TRUE
-            )
-          }
-        }
-      } else if (threshold > max_mm && !threshold_has_equivalent) {
-        rows[[row_id]] <- tibble::tibble(
-          sample_id = sample_id,
-          threshold_mm = threshold,
-          threshold_um = mm_to_um(threshold),
-          percent_finer = 100,
-          resolved = TRUE
-        )
-      } else if (is.null(resolved_lookup)) {
-        unresolved_seen <- TRUE
-        if (unresolved == "error") {
-          stop("Required fraction thresholds could not be resolved.", call. = FALSE)
-        }
-        rows[[row_id]] <- tibble::tibble(
-          sample_id = sample_id,
-          threshold_mm = threshold,
-          threshold_um = mm_to_um(threshold),
-          percent_finer = NA_real_,
-          resolved = FALSE
-        )
-      } else {
-        match_idx <- which(resolved_lookup$threshold_mm == threshold)[1]
-        rows[[row_id]] <- tibble::tibble(
-          sample_id = sample_id,
-          threshold_mm = resolved_lookup$threshold_mm[match_idx],
-          threshold_um = resolved_lookup$threshold_um[match_idx],
-          percent_finer = resolved_lookup$percent_finer[match_idx],
-          resolved = TRUE
-        )
-      }
-      row_id <- row_id + 1
-    }
-  }
-
-  if (unresolved_seen) {
-    warning(
-      "Some required fraction thresholds could not be resolved; affected components are returned as NA.",
-      call. = FALSE
-    )
-  }
-
-  out <- do.call(rbind, rows)
-  rownames(out) <- NULL
-  tibble::as_tibble(out)
-}
-
 .parameters_grain_size_indices_from_curve <- function(x,
                                                       split_curve,
                                                       fine_threshold_um,
@@ -577,7 +426,7 @@ parameters_to_long <- function(wide) {
                                                   extrapolate) {
   components <- scheme_components(scheme)
   thresholds <- required_fraction_thresholds(components)
-  lookup <- .parameters_percent_finer_lookup_from_curve(
+  lookup <- percent_finer_lookup(
     x,
     split_curve = split_curve,
     thresholds_mm = thresholds,
@@ -688,10 +537,10 @@ gs_parameters <- function(x,
   validate_gsd_tbl(x)
   output <- match.arg(output)
   interpolation_scale <- match.arg(interpolation_scale, c("phi", "log_um", "linear_um"))
-  extrapolate <- match.arg(extrapolate, c("error", "warn_linear"))
+  extrapolate <- match.arg(extrapolate, c("error", "warn_linear", "na"))
   d_spread_scale <- match.arg(d_spread_scale, c("um", "mm"))
   moments_method <- match.arg(moments_method, c("logarithmic_phi", "arithmetic_um"))
-  moments_open_end <- match.arg(moments_open_end, c("error", "extend_phi", "omit"))
+  moments_open_end <- match.arg(moments_open_end, c("error", "extend_phi", "omit", "na"))
   fraction_scheme <- .validate_fraction_scheme(fraction_scheme, arg = "fraction_scheme")
   fraction_normalize <- match.arg(fraction_normalize, c("none", "fine_earth"))
   fraction_unresolved <- match.arg(fraction_unresolved, c("warn_na", "error"))

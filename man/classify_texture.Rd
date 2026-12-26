@@ -55,7 +55,8 @@ selects user-supplied polygon classification.}
 \item{unresolved}{Unresolved-threshold behavior passed to
 \code{gs_fractions_wide()}.}
 
-\item{extrapolate}{Extrapolation behavior passed to \code{gs_fractions_wide()}.}
+\item{extrapolate}{Extrapolation behavior passed to \code{gs_fractions_wide()}.
+With \code{"na"}, samples whose fractions cannot be resolved get an \code{NA} class.}
 
 \item{components}{Optional named character vector mapping left, right, and
 top ternary axes to fraction components.}

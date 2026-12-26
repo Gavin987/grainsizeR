@@ -9,7 +9,7 @@ gs_d_values(
   probs = c(5, 10, 16, 25, 30, 50, 60, 75, 84, 90, 95),
   interpolation_scale = c("phi", "log_um", "linear_um"),
   output_unit = c("um", "mm", "phi"),
-  extrapolate = c("error", "warn_linear"),
+  extrapolate = c("error", "warn_linear", "na"),
   scale = NULL
 )
 }
@@ -29,7 +29,8 @@ includes micrometer, millimeter, and phi columns.}
 observed finite boundary curve. \code{"error"} throws an error, and
 \code{"warn_linear"} warns and linearly extrapolates on the selected scale. If
 the curve gives no usable slope (for example, all mass in one class), the
-value is \code{NA} with a warning and other samples are still calculated.}
+value is \code{NA} with a warning and other samples are still calculated.
+\code{"na"} returns \code{NA} for the affected percentiles without extrapolating.}
 
 \item{scale}{Compatibility alias for \code{interpolation_scale}.}
 }
